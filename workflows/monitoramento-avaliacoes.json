@@ -1,0 +1,444 @@
+{
+  "name": "AGS Prime Tech | Monitoramento de Avaliacoes",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3eaab2f0-da95-4bf7-b21e-8c029bc7ac77",
+      "name": "01 - Iniciar Monitoramento"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "AGS Prime Tech | Demo Pós-Atendimento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Historico_Pos_Atendimento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "787dSEU_ID_DA_PLANILHA",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "80d6SEU_ID_DA_PLANILHA",
+              "leftValue": "={{ Number($json[\"Avaliação\"]) }}",
+              "rightValue": 3,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            },
+            {
+              "id": "577SEU_ID_DA_PLANILHA",
+              "leftValue": "={{ String($json[\"Avaliação\"] ?? \"\").trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "4b928SEU_ID_DA_PLANILHA",
+      "name": "03 - Filtrar Avaliacoes"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7cdd636d-f9SEU_ID_DA_PLANILHA",
+              "name": "=ID Atendimento",
+              "value": "={{ $json[\"ID Atendimento\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "fcdcef23-40SEU_ID_DA_PLANILHA",
+              "name": "=Cliente",
+              "value": "={{ $json[\"Nome\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "c47a92cd-44SEU_ID_DA_PLANILHA",
+              "name": "=Unidade",
+              "value": "={{ $json[\"Unidade\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "55eb7359-b957-40ea-b961-f923a06f4044",
+              "name": "=Avaliacao",
+              "value": "={{ $json[\"Avaliação\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "000695c2-6939-4930-9abc-0a66ada33f73",
+              "name": "=Comentario",
+              "value": "={{ $json[\"Comentário\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "533e22a3-f457-4761-baaf-cdab866826b4",
+              "name": "=Prioridade",
+              "value": "={{ Number($json[\"Avaliação\"]) <= 2 ? \"Alta\" : \"Média\" }}",
+              "type": "string"
+            },
+            {
+              "id": "bSEU_ID_DA_PLANILHA",
+              "name": "Status",
+              "value": "Pendente",
+              "type": "string"
+            },
+            {
+              "id": "febd504a-00bb-4ace-b478-95abdb9bcd88",
+              "name": "Data alerta",
+              "value": "={{ $now.toFormat('dd/MM/yyyy HH:mm') }}",
+              "type": "string"
+            },
+            {
+              "id": "5SEU_ID_DA_PLANILHA",
+              "name": "=Alerta",
+              "value": "={{ \"⚠️ CLIENTE PRECISA DE ACOMPANHAMENTO\\n\\nCliente: \" + $json[\"Nome\"] + \"\\nUnidade: \" + $json[\"Unidade\"] + \"\\nAvaliação: \" + $json[\"Avaliação\"] + \"/5\\nComentário: \" + $json[\"Comentário\"] + \"\\n\\nAção recomendada: entrar em contato para entender o ocorrido e buscar uma solução.\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        624,
+        -96
+      ],
+      "id": "36SEU_ID_DA_PLANILHA",
+      "name": "04 - Preparar Alerta"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "AGS Prime Tech | Demo Pós-Atendimento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Alertas_Acompanhamento",
+          "mode": "list",
+          "cachedResultName": "Alertas_Acompanhamento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit#gid=1669398873"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID Atendimento",
+              "displayName": "ID Atendimento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Cliente",
+              "displayName": "Cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Unidade",
+              "displayName": "Unidade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Avaliacao",
+              "displayName": "Avaliacao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Comentario",
+              "displayName": "Comentario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Prioridade",
+              "displayName": "Prioridade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Data alerta",
+              "displayName": "Data alerta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Alerta",
+              "displayName": "Alerta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Responsavel",
+              "displayName": "Responsavel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Data resolucao",
+              "displayName": "Data resolucao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Solucao aplicada",
+              "displayName": "Solucao aplicada",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1328,
+        -64
+      ],
+      "id": "3ef458de-f5SEU_ID_DA_PLANILHA",
+      "name": "07 - Registrar Alerta",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "AGS Prime Tech | Demo Pós-Atendimento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Alertas_Acompanhamento",
+          "mode": "list",
+          "cachedResultName": "Alertas_Acompanhamento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit#gid=1669398873"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        832,
+        -96
+      ],
+      "id": "f942929a-8fSEU_ID_DA_PLANILHA",
+      "name": "05 - Consultar Alertas Existentes",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst novosAlertas = $('04 - Preparar Alerta').all();\nconst alertasExistentes = $input.all();\n\nconst idsRegistrados = new Set(\n  alertasExistentes\n    .map(item =>\n      String(item.json['ID Atendimento'] ?? '').trim()\n    )\n    .filter(Boolean)\n);\n\nconst idsProcessados = new Set();\n\nconst alertasPendentes = novosAlertas.filter(item => {\n  const id = String(item.json['ID Atendimento'] ?? '').trim();\n\n  if (!id || idsRegistrados.has(id) || idsProcessados.has(id)) {\n    return false;\n  }\n\n  idsProcessados.add(id);\n  return true;\n});\n\nreturn alertasPendentes.map(item => ({\n  json: item.json\n}));\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1072,
+        -80
+      ],
+      "id": "cf868083-94ff-40ee-9ed3-08d0412a81df",
+      "name": "06 - Evitar Alertas Duplicados"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "01 - Iniciar Monitoramento": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "03 - Filtrar Avaliacoes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "03 - Filtrar Avaliacoes": {
+      "main": [
+        [
+          {
+            "node": "04 - Preparar Alerta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "04 - Preparar Alerta": {
+      "main": [
+        [
+          {
+            "node": "05 - Consultar Alertas Existentes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "05 - Consultar Alertas Existentes": {
+      "main": [
+        [
+          {
+            "node": "06 - Evitar Alertas Duplicados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "06 - Evitar Alertas Duplicados": {
+      "main": [
+        [
+          {
+            "node": "07 - Registrar Alerta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "9fc46d67-eca8-4ff2-80a4-2718fa50e8cd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bSEU_ID_DA_PLANILHA"
+  },
+  "id": "W9wYtaJNpomh8YCL",
+  "tags": []
+}
