@@ -1,0 +1,560 @@
+{
+  "name": "AGS Prime Tech | Reativação Inteligente de Clientes",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -592,
+        -16
+      ],
+      "id": "9733e503-ec96-40e3-9567-018ad34987bb",
+      "name": "01 - Iniciar Reativacao"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "AGS Prime Tech | Demo Reativação de Clientes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Clientes",
+          "mode": "list",
+          "cachedResultName": "Clientes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit#gid=132726563"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -432,
+        -16
+      ],
+      "id": "a74ba3bb-c57e-4450-ac55-abff96e3b8f9",
+      "name": "02 - Buscar Clientes",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d676580e-c8ae-429a-93ba-7d1bd3b219a4",
+              "leftValue": "={{ $json[\"Dias sem visitar\"] }}",
+              "rightValue": 30,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "030837da-c5ec-47c4-904d-0ec19666ac21",
+              "leftValue": "={{ $json[\"Aceita mensagens\"] }}",
+              "rightValue": "Sim",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "25SEU_ID_DA_PLANILHA",
+              "leftValue": "={{ $json[\"Status reativação\"] }}",
+              "rightValue": "Não contatado",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -256,
+        -16
+      ],
+      "id": "ae062f28-52b2-48d1-8ec9-1d36bde08eff",
+      "name": "03 - Filtrar Clientes Elegiveis"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "50546ceSEU_ID_DA_PLANILHA",
+              "name": "=clienteId",
+              "value": "={{ $json[\"ID\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "c0cSEU_ID_DA_PLANILHA",
+              "name": "=nome",
+              "value": "={{ $json[\"Nome\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "d0f24SEU_ID_DA_PLANILHA",
+              "name": "=telefone",
+              "value": "={{ $json[\"Telefone\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "SEU_ID_DA_PLANILHA",
+              "name": "=unidade",
+              "value": "={{ $json[\"Unidade\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "5e9589cb-43b7-493e-8caa-cd0c35df269e",
+              "name": "=servico",
+              "value": "={{ $json[\"Serviço\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "4d07d349-86bc-425b-b986-ed76aadeb283",
+              "name": "=diasInativo",
+              "value": "={{ $json[\"Dias sem visitar\"] }}",
+              "type": "number"
+            },
+            {
+              "id": "0dc92e6f-0c8d-4899-8664-5b6cf859a2f6",
+              "name": "=ultimaVisita",
+              "value": "={{ $json[\"Última visita\"] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -48,
+        -112
+      ],
+      "id": "03dbc790-3900-42c7-bd9f-2a06bed21e3b",
+      "name": "04 - Padronizar Dados"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "AGS Prime Tech | Demo Reativação de Clientes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Historico_Reativacao",
+          "mode": "list",
+          "cachedResultName": "Historico_Reativacao",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit#gid=1704112915"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        176,
+        -112
+      ],
+      "id": "6bcad7f4-678f-4SEU_ID_DA_PLANILHA",
+      "name": "05 - Consultar Historico",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst clientes = $('04 - Padronizar Dados').all();\nconst historico = $input.all();\n\nconst idsRegistrados = new Set(\n  historico\n    .map(item => String(item.json['ID Cliente'] ?? '').trim())\n    .filter(Boolean)\n);\n\nconst clientesNovos = clientes.filter(item => {\n  const id = String(item.json.clienteId ?? '').trim();\n  return id && !idsRegistrados.has(id);\n});\n\nreturn clientesNovos.map(item => ({\n  json: { ...item.json }\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        -112
+      ],
+      "id": "020f8b78-4a0c-434d-9189-adf2a716bc5e",
+      "name": "06 - Evitar Duplicidades"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        592,
+        -112
+      ],
+      "id": "3bc78f9f-ac9f-40ef-b3cc-40c312bbe27b",
+      "name": "07 - Processar Clientes"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ `Você é um assistente de relacionamento da Barbearia Modelo.\n\nCrie uma mensagem personalizada de WhatsApp para este cliente.\n\nNome: ${$json.nome}\nÚltimo serviço: ${$json.servico}\nUnidade: ${$json.unidade}\nDias sem visitar: ${$json.diasInativo}\n\nREGRAS:\n- Use português brasileiro.\n- Seja simpático, natural e profissional.\n- Utilize o primeiro nome do cliente.\n- Considere o último serviço realizado.\n- Não mencione quantos dias ele está ausente.\n- Não invente promoções ou descontos.\n- Não invente horários disponíveis.\n- Convide o cliente a retornar de maneira leve.\n- Máximo de 350 caracteres.\n- Retorne somente a mensagem pronta para WhatsApp.` }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        912,
+        -96
+      ],
+      "id": "c65c9c37-25dc-49c8-a478-a04c3c096466",
+      "name": "08 - Gerar Mensagem com IA"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        880,
+        192
+      ],
+      "id": "44SEU_ID_DA_PLANILHA",
+      "name": "Modelo IA - Groq",
+      "credentials": {
+        "groqApi": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "SEU_ID_DA_PLANILHA",
+              "name": "=clienteId",
+              "value": "={{ $('07 - Processar Clientes').item.json.clienteId }}",
+              "type": "string"
+            },
+            {
+              "id": "26b4b8ab-453f-4SEU_ID_DA_PLANILHA",
+              "name": "=nome",
+              "value": "={{ $('07 - Processar Clientes').item.json.nome }}",
+              "type": "string"
+            },
+            {
+              "id": "22344952-7SEU_ID_DA_PLANILHA",
+              "name": "=telefone",
+              "value": "={{ $('07 - Processar Clientes').item.json.telefone }}",
+              "type": "string"
+            },
+            {
+              "id": "688f0007-fca6-437b-b7dc-ba0f3d956762",
+              "name": "=unidade",
+              "value": "={{ $('07 - Processar Clientes').item.json.unidade }}",
+              "type": "string"
+            },
+            {
+              "id": "5206SEU_ID_DA_PLANILHA",
+              "name": "=mensagem",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "6f8ccabe-8cSEU_ID_DA_PLANILHA",
+              "name": "status",
+              "value": "Aguardando revisão",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1328,
+        -112
+      ],
+      "id": "SEU_ID_DA_PLANILHA",
+      "name": "09 - Preparar Mensagem"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "AGS Prime Tech | Demo Reativação de Clientes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Historico_Reativacao",
+          "mode": "list",
+          "cachedResultName": "Historico_Reativacao",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit#gid=1704112915"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID Cliente": "={{ $json.clienteId }}",
+            "Nome": "={{ $json.nome }}",
+            "Telefone": "={{ $json.telefone }}",
+            "Unidade": "={{ $json.unidade }}",
+            "Mensagem": "={{ $json.mensagem }}",
+            "Status": "={{ $json.status }}",
+            "Data de geração": "={{ $now.toFormat('dd/MM/yyyy HH:mm') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID Cliente",
+              "displayName": "ID Cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Telefone",
+              "displayName": "Telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Unidade",
+              "displayName": "Unidade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Mensagem",
+              "displayName": "Mensagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Data de geração",
+              "displayName": "Data de geração",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1632,
+        -128
+      ],
+      "id": "aSEU_ID_DA_PLANILHA",
+      "name": "10 - Registrar Reativacao",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "01 - Iniciar Reativacao": {
+      "main": [
+        [
+          {
+            "node": "02 - Buscar Clientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "02 - Buscar Clientes": {
+      "main": [
+        [
+          {
+            "node": "03 - Filtrar Clientes Elegiveis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "03 - Filtrar Clientes Elegiveis": {
+      "main": [
+        [
+          {
+            "node": "04 - Padronizar Dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "04 - Padronizar Dados": {
+      "main": [
+        [
+          {
+            "node": "05 - Consultar Historico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "05 - Consultar Historico": {
+      "main": [
+        [
+          {
+            "node": "06 - Evitar Duplicidades",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "06 - Evitar Duplicidades": {
+      "main": [
+        [
+          {
+            "node": "07 - Processar Clientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "07 - Processar Clientes": {
+      "main": [
+        [],
+        [
+          {
+            "node": "08 - Gerar Mensagem com IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "08 - Gerar Mensagem com IA": {
+      "main": [
+        [
+          {
+            "node": "09 - Preparar Mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modelo IA - Groq": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "08 - Gerar Mensagem com IA",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "09 - Preparar Mensagem": {
+      "main": [
+        [
+          {
+            "node": "10 - Registrar Reativacao",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "10 - Registrar Reativacao": {
+      "main": [
+        [
+          {
+            "node": "07 - Processar Clientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "0460bca6-62ad-485a-998d-a2320acc5973",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bSEU_ID_DA_PLANILHA"
+  },
+  "id": "gyVVv9Sg1I4KUdVO",
+  "tags": []
+}
