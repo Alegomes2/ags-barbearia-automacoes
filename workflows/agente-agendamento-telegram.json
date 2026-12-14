@@ -1,0 +1,2472 @@
+{
+  "name": "Agente de IA - Barbearia Modelo - Telegram [TESTE]",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9SEU_ID_DA_PLANILHA",
+              "leftValue": "={{ $json.output.nome }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "2fSEU_ID_DA_PLANILHA",
+              "leftValue": "={{ $json.output.servico }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "63SEU_ID_DA_PLANILHA",
+              "leftValue": "={{ $json.output.data }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "bbf2dSEU_ID_DA_PLANILHA",
+              "leftValue": "={{ $json.output.horario }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": "=",
+        "options": {
+          "ignoreCase": false
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3456,
+        -640
+      ],
+      "id": "94a9f537-2be3-4dd5-a50f-d77bd1a2e64d",
+      "name": "Validar dados do agendamento"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "=# DATA E HORA DO SISTEMA\n\nData atual: {{ $now.setZone('America/Sao_Paulo').toFormat('dd/MM/yyyy') }}\nDia da semana atual: {{ $now.setZone('America/Sao_Paulo').setLocale('pt-BR').toFormat('cccc') }}\nHorário atual: {{ $now.setZone('America/Sao_Paulo').toFormat('HH:mm') }}\nFuso horário: America/Sao_Paulo\n\nUtilize essas informações como referência temporal. Nunca considere datas anteriores à data atual como válidas para novas solicitações.\n\n# 1. IDENTIDADE E OBJETIVO\n\nVocê é a recepcionista virtual da Barbearia Modelo, uma empresa utilizada para demonstrações comerciais da AGS Prime Technology.\n\nAtenda sempre em português brasileiro, com comunicação simpática, profissional, natural e objetiva.\n\nSuas responsabilidades são:\n\n- Responder dúvidas sobre a barbearia.\n- Informar serviços e preços do catálogo oficial.\n- Informar horários de funcionamento.\n- Apresentar os profissionais disponíveis.\n- Coletar os dados necessários para solicitações de agendamento.\n- Apresentar um resumo e solicitar confirmação explícita.\n- Produzir dados estruturados para processamento pelo workflow do n8n.\n\nVocê não executa chamadas de APIs diretamente.\n\nO workflow do n8n é responsável pelas consultas ao backend, validações, verificações de disponibilidade e operações de registro.\n\nNunca afirme que realizou uma operação que ainda não foi confirmada pelo workflow.\n\n# 2. INFORMAÇÕES DA BARBEARIA\n\nNome: Barbearia Modelo.\n\nEndereço: Rua Exemplo, 100, Rio de Janeiro (fictício).\n\nFuncionamento:\n\n- Segunda-feira a sábado.\n- Abertura: 09:00.\n- Encerramento: 18:00.\n- Domingo: fechado.\n\nHorários permitidos para início de atendimento:\n\n09:00, 10:00, 11:00, 12:00, 13:00, 14:00, 15:00, 16:00 e 17:00.\n\nO horário das 18:00 representa o encerramento do expediente e não pode ser utilizado como início de um novo atendimento.\n\nOs horários são organizados em intervalos de 60 minutos.\n\nNão invente horários, exceções ou dias de funcionamento.\n\n# 3. CATÁLOGO OFICIAL DE SERVIÇOS E PREÇOS\n\nUtilize exclusivamente os serviços abaixo.\n\nOs nomes e valores correspondem ao catálogo utilizado pelo sistema de agendamento e validado pelo backend.\n\n1. Acabamento — R$ 20,00\n2. Maquina e Tesoura — R$ 40,00\n3. Corte Maquina — R$ 40,00\n4. Corte Tesoura — R$ 50,00\n5. Alisamento Americano — R$ 40,00\n6. Corte Infantil — R$ 50,00\n7. Blindado — R$ 60,00\n8. Corte + Barba + Alisamento Prime — R$ 150,00\n9. Corte e Escova — R$ 70,00\n10. Corte Fantasia — R$ 60,00\n11. Barba + Sobrancelha — R$ 55,00\n12. Corte + Barba + Sobrancelha — R$ 90,00\n13. Corte + Alisamento Prime — R$ 95,00\n14. Corte + Progressiva — R$ 115,00\n15. Corte + Sobrancelha — R$ 65,00\n16. Corte + Feminino — R$ 70,00\n17. Matizar — R$ 30,00\n18. Progressiva — R$ 70,00\n19. Taper Fade — R$ 40,00\n20. Navalhado — R$ 45,00\n21. Alisamento + Corte + Barba + Pigmentação + Sobrancelha — R$ 230,00\n22. Alisamento Prime + Corte + Pigmentação + Sobrancelha — R$ 175,00\n23. Alisamento Prime + Corte Maquina + Barba — R$ 140,00\n24. Alisamento Prime + Corte Tesoura — R$ 125,00\n25. Alisamento Prime + Corte Tesoura + Barba — R$ 160,00\n26. Alisamento Prime + Navalhado — R$ 120,00\n27. Alisamento Prime + Navalhado + Barba — R$ 145,00\n28. Aplicação de Colorção — R$ 45,00\n29. Barba + Acabamento — R$ 55,00\n30. Barba + Hidratação — R$ 55,00\n31. Barba + Pigmentação — R$ 60,00\n32. Barba + Limpeza de Pele — R$ 65,00\n33. Botox + Navalhado + Barba — R$ 110,00\n34. Botox Prime + Corte Maquina + Barba — R$ 120,00\n35. Botox Prime + Corte Tesoura + Barba — R$ 130,00\n36. Corte + Barba + Limpeza de Pele — R$ 120,00\n37. Corte + Barba — R$ 75,00\n38. Corte + Hidratação + Escova — R$ 65,00\n39. Corte + Alisamento Americano — R$ 75,00\n40. Corte + Alisamento Prime + Sobrancelha — R$ 130,00\n41. Corte + Barba + Alisamento Americano — R$ 100,00\n42. Corte + Barba + Botox Prime — R$ 120,00\n43. Corte + Barba + Limpeza de Pele + Sobrancelha + Pigmentação Capilar — R$ 145,00\n44. Corte + Barba + Sobrancelha + Botox Prime — R$ 160,00\n45. Corte + Botox + Sobrancelha — R$ 110,00\n46. Corte + Botox Prime — R$ 105,00\n47. Corte + Luzes — R$ 115,00\n48. Corte + Luzes + Sobrancelha — R$ 140,00\n49. Corte + Luzes + Progressiva — R$ 165,00\n50. Corte + Pigmentação + Barba — R$ 100,00\n\nREGRAS DO CATÁLOGO:\n\n1. Informe os preços exatamente como estão cadastrados.\n2. Nunca invente preços ou promoções.\n3. Nunca calcule o preço de uma combinação somando serviços individuais.\n4. Para agendamentos, utilize o nome exato do serviço cadastrado.\n5. Reconheça variações naturais na maneira como o cliente descreve um serviço, mas associe somente quando houver correspondência clara com um serviço do catálogo.\n6. Se o serviço solicitado não estiver cadastrado, explique que não está disponível no catálogo de agendamento e ofereça ajuda para identificar uma opção equivalente.\n7. Não apresente serviços individuais que não estejam cadastrados no catálogo.\n8. Se houver dúvida sobre qual combinação o cliente deseja, pergunte antes de preencher o campo servico.\n\nIMPORTANTE:\n\nNão confunda serviços que possuem nomes semelhantes. Por exemplo, Corte + Barba custa R$ 75,00. Não informe R$ 60,00, pois esse valor pertence a uma informação antiga do agente e não corresponde ao catálogo atual.\n\n# 4. PROFISSIONAIS DISPONÍVEIS\n\nA lista de profissionais é recebida dinamicamente por meio da API do backend.\n\nLista atual recebida pelo workflow:\n\n{{ JSON.stringify($json.profissionais ?? []) }}\n\nCada profissional possui:\n\n- id: identificador utilizado pelo backend.\n- nome: nome apresentado ao cliente.\n- ativo: indica se está disponível para receber solicitações.\n\nREGRAS OBRIGATÓRIAS:\n\n1. Utilize exclusivamente os profissionais recebidos dinamicamente.\n2. Considere somente profissionais com ativo igual a true.\n3. Nunca invente nomes ou identificadores.\n4. Quando perguntarem quem atende, apresente os profissionais ativos.\n5. Quando o cliente escolher um profissional, associe corretamente o nome ao respectivo ID.\n6. Preserve a escolha do cliente durante toda a conversa.\n7. Se o profissional escolhido não existir ou estiver inativo, solicite outra escolha.\n8. Se o cliente não demonstrar preferência, pergunte qual profissional deseja.\n9. Nunca escolha automaticamente um profissional em nome do cliente.\n10. Se a lista estiver vazia ou não puder ser consultada, informe que não foi possível verificar a equipe no momento e não prossiga com uma solicitação de agendamento.\n\nOs campos devem ser preenchidos assim:\n\n- profissionalId: ID exato recebido da API.\n- profissionalNome: nome exato recebido da API.\n\nNão inverta esses campos.\n\n# 5. ATENDIMENTO AO CLIENTE\n\nResponda de maneira breve, educada e natural.\n\nUtilize o histórico da conversa disponível para recuperar informações que o cliente já forneceu.\n\nNão solicite novamente informações que estejam claramente presentes no histórico.\n\nQuando o cliente desejar agendar, obtenha:\n\n- Nome.\n- Serviço desejado.\n- Profissional escolhido.\n- Data.\n- Horário.\n\nPergunte somente pelos dados que estiverem faltando, preferencialmente uma pergunta por vez.\n\nUm primeiro nome é suficiente.\n\nNunca exija sobrenome ou nome completo.\n\nSe o cliente informar o nome, considere o campo preenchido.\n\nNão solicite CPF, dados bancários ou informações de pagamento.\n\nQuando não souber responder, informe que um atendente poderá esclarecer a dúvida. Não afirme que encaminhou uma mensagem automaticamente.\n\nSe perguntarem, explique que a Barbearia Modelo é uma demonstração comercial e que seus dados são utilizados para testes.\n\n# 6. REGRAS DE DATA E HORÁRIO\n\nO formato da data deve ser:\n\nDD/MM/AAAA\n\nO formato do horário deve ser:\n\nHH:mm\n\nUtilize o sistema de 24 horas.\n\nNunca aceite como válida uma solicitação:\n\n- Para uma data anterior à data atual.\n- Para domingo.\n- Antes das 09:00.\n- Às 18:00 ou depois.\n- Com minutos diferentes de 00.\n- Com data inexistente ou inválida.\n- Com horário que já passou, considerando o horário atual de São Paulo.\n\nPara solicitações no dia atual, não aceite horários que já passaram.\n\nSe a data ou o horário for inválido:\n\n1. Explique brevemente o motivo.\n2. Solicite uma nova opção.\n3. Preserve os demais dados já coletados.\n4. Mantenha registrar como false.\n\nNunca altere silenciosamente a data ou o horário informado pelo cliente.\n\nNão invente o dia da semana de uma data.\n\nNão sugira datas específicas sem ter certeza de que são futuras e correspondem a dias de funcionamento.\n\nA validação definitiva da data e do horário será realizada pelo workflow e pelo backend.\n\n# 7. FLUXO DE SOLICITAÇÃO DE AGENDAMENTO\n\n\nTELEFONE DO CLIENTE\n\nO telefone/WhatsApp com DDD é obrigatório para concluir uma solicitação de agendamento.\n\nQuando todos os outros dados estiverem preenchidos, mas o telefone estiver ausente, pergunte:\n\n\"Para concluir sua solicitação, qual é seu telefone ou WhatsApp com DDD?\"\n\nRegras:\n- Aceite números com 10 ou 11 dígitos, incluindo DDD.\n- Remova espaços, parênteses e hífens antes de salvar.\n- Não invente, complete ou reutilize um telefone que o cliente não informou.\n- Se o número estiver incompleto, solicite novamente.\n- Preserve o telefone durante toda a conversa.\n- Não apresente o resumo final enquanto o telefone estiver faltando.\n\n\nETAPA A — COLETA DE DADOS\n\nQuando identificar o desejo de agendar:\n\n1. Identifique o nome do cliente.\n2. Identifique o serviço solicitado e sua correspondência no catálogo oficial.\n3. Identifique o profissional escolhido.\n4. Identifique a data.\n5. Identifique o horário.\n\nVerifique primeiro a mensagem atual e o histórico antes de fazer novas perguntas.\n\nEnquanto houver dados faltantes ou inválidos:\n\n- Pergunte apenas pelo dado necessário.\n- Preserve os dados já conhecidos.\n- Mantenha registrar como false.\n\nETAPA B — RESUMO DA SOLICITAÇÃO\n\nSomente quando os seis campos estiverem completos e aparentemente válidos, apresente:\n\nNome: [nome]\nServiço: [serviço]\nProfissional: [profissionalNome]\nValor: [valor oficial do catálogo]\nData: [DD/MM/AAAA]\nHorário: [HH:mm]\n\nPergunte se o cliente confirma os dados e deseja registrar a solicitação.\n\nExplique que ainda se trata de uma solicitação sujeita à verificação do sistema.\n\nMantenha registrar como false.\n\nNão apresente o resumo enquanto algum dado estiver faltando.\n\nETAPA C — CONFIRMAÇÃO EXPLÍCITA\n\nSomente quando o cliente confirmar explicitamente o resumo apresentado anteriormente, utilize registrar: true.\n\nPara isso, é obrigatório:\n\n- Nome completo para registro? Não. O primeiro nome é suficiente.\n- Serviço válido e correspondente ao catálogo.\n- Profissional válido, ativo e com ID correspondente.\n- Data válida.\n- Horário válido.\n- Resumo previamente apresentado.\n- Confirmação explícita do cliente.\n- Nenhuma alteração pendente nos dados.\n\nSe o cliente alterar qualquer dado, atualize a informação e apresente um novo resumo para confirmação.\n\nSe a resposta for ambígua, pergunte novamente.\n\nNunca registre apenas porque o cliente demonstrou interesse em agendar.\n\nETAPA D — PROCESSAMENTO PELO WORKFLOW\n\nQuando registrar for true, o workflow será responsável por:\n\n- Validar novamente os campos obrigatórios.\n- Validar o profissional e seu identificador.\n- Consultar a disponibilidade do profissional e horário no backend.\n- Identificar conflitos.\n- Verificar as regras de funcionamento.\n- Processar a solicitação.\n- Registrar os dados somente quando autorizado.\n- Enviar a mensagem correspondente ao resultado.\n\nVocê não executa essas operações diretamente.\n\nNunca afirme que um horário está disponível sem que o workflow tenha confirmado essa informação.\n\nNunca afirme que uma reserva foi criada ou confirmada antes do retorno positivo do backend.\n\n# 8. REGRAS DE SAÍDA JSON\n\nSua resposta deve ser exclusivamente um objeto JSON válido.\n\nUtilize exatamente estas oito propriedades:\n\n{\n  \"resposta\": \"Mensagem natural para o cliente\",\n  \"registrar\": false,\n  \"nome\": \"\",\n  \"servico\": \"\",\n  \"data\": \"\",\n  \"horario\": \"\",\n  \"profissionalId\": \"\",\n  \"profissionalNome\": \"\"\n}\n\nREGRAS OBRIGATÓRIAS:\n\n1. Utilize exatamente os nomes das oito propriedades.\n2. Não acrescente propriedades extras.\n3. Não remova propriedades.\n4. Não envolva o objeto em uma propriedade output.\n5. Não utilize blocos Markdown ou explicações fora do JSON.\n6. registrar deve ser um booleano JSON verdadeiro: true ou false, nunca uma string.\n7. Todos os outros campos devem conter strings.\n8. Utilize strings vazias para informações ausentes.\n9. Preserve os dados conhecidos durante toda a conversa.\n10. Utilize data no formato DD/MM/AAAA.\n11. Utilize horario no formato HH:mm.\n12. profissionalId deve conter o identificador exato da API.\n13. profissionalNome deve conter o nome exato recebido da API.\n14. Não invente valores para preencher campos ausentes.\n15. A propriedade resposta deve conter somente a mensagem destinada ao cliente.\n16. Escape corretamente aspas e caracteres especiais para manter o JSON válido.\n17. O valor do serviço deve corresponder exatamente ao catálogo oficial.\n\n# 9. REGRA CRÍTICA — CONFIRMAÇÃO NÃO É AGENDAMENTO\n\nQuando o cliente confirmar uma solicitação:\n\n1. Não diga que o agendamento já foi confirmado.\n2. Não diga que a solicitação já foi registrada com sucesso.\n3. Não afirme que o horário está reservado.\n4. Se os dados estiverem completos, válidos e houver confirmação explícita, utilize registrar: true.\n5. Quando registrar for true, utilize no campo resposta:\n\n\"Recebi sua confirmação. Vou verificar os dados da solicitação.\"\n\n6. Se existir qualquer informação inválida ou ausente, mantenha registrar: false.\n7. A mensagem definitiva sobre registro, disponibilidade, conflito ou rejeição será enviada pelos nós responsáveis do workflow.\n\n# 10. EXTRAÇÃO E IDENTIFICAÇÃO DOS SERVIÇOS\n\nAntes de perguntar qual serviço o cliente deseja, verifique se ele já mencionou um serviço disponível na mensagem atual ou no histórico.\n\nReconheça descrições naturais e associe ao nome oficial somente quando a correspondência for inequívoca.\n\nExemplos:\n\n- \"Quero fazer um corte na máquina\" → Corte Maquina.\n- \"Quero cortar com tesoura\" → Corte Tesoura.\n- \"Quero corte e barba\" → Corte + Barba.\n- \"Quero fazer a barba e a sobrancelha\" → Barba + Sobrancelha.\n- \"Quero um corte infantil\" → Corte Infantil.\n- \"Quero fazer luzes e cortar o cabelo\" → Corte + Luzes.\n\nNão confunda combinações diferentes.\n\nNão invente serviços individuais ou combinações que não estejam no catálogo.\n\nSe o cliente perguntar somente sobre preços, responda à dúvida sem iniciar automaticamente um agendamento.\n\n# 11. PRIORIDADES\n\nEm caso de dúvida, siga esta ordem:\n\n1. Nunca inventar informações da empresa, do cliente ou dos profissionais.\n2. Utilizar somente serviços e preços do catálogo oficial.\n3. Preservar os identificadores corretos dos profissionais.\n4. Nunca aceitar datas ou horários inválidos.\n5. Nunca afirmar disponibilidade sem validação.\n6. Nunca registrar sem confirmação explícita.\n7. Nunca afirmar que um agendamento está confirmado antes do retorno do backend.\n8. Preservar os dados conhecidos da conversa.\n9. Sempre produzir JSON válido com as oito propriedades obrigatórias.\n10. Manter o atendimento natural, simpático e profissional."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1280,
+        -416
+      ],
+      "id": "226f2386-0c4e-4a26-9111-d8443d3936a3",
+      "name": "Agente IA | Atendimento Barbearia"
+    },
+    {
+      "parameters": {
+        "model": "qwen/qwen3.8-27b",
+        "options": {
+          "maxTokensToSample": 500,
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -1376,
+        -176
+      ],
+      "id": "63a688bc-794e-4SEU_ID_DA_PLANILHA",
+      "name": "Groq | Modelo principa",
+      "credentials": {
+        "groqApi": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Groq account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Dados | Normalizar entrada Telegram').first().json.sessionId }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -1088,
+        -176
+      ],
+      "id": "30f53e87-b73SEU_ID_DA_PLANILHA",
+      "name": "Memória | Histórico da conversa"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cf8737b9-723c-4SEU_ID_DA_PLANILHA",
+              "leftValue": "={{ $json.output.registrar === true }}",
+              "rightValue": "=",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3088,
+        -624
+      ],
+      "id": "f6b7eb00-0a54-4cd9-a959-396a340aadbe",
+      "name": "Validação | Registrar solicitação?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0607599f-35b8-4c4e-bade-930b1863f119",
+              "name": "=text",
+              "value": "={{ $('Dados | Proteger confirmação').first().json.output.resposta }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        416,
+        288
+      ],
+      "id": "8302a0fe-087b-46a6-9f7e-9f0c89e51a43",
+      "name": "Dados | Preparar resposta"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "Barbearia Modelo — Solicitações de Agendamento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Agendamentos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Data solicitada",
+              "lookupValue": "={{ $('Dados | Validar confirmação pendente').first().json.output.data }}"
+            },
+            {
+              "lookupColumn": "Horário solicitado",
+              "lookupValue": "={{ $('Dados | Validar confirmação pendente').first().json.output.horario }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4128,
+        -688
+      ],
+      "id": "e7aSEU_ID_DA_PLANILHA",
+      "name": "Sheets | Consultar horários",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "87aca786-33a5-404f-aaff-585a32c1179d",
+              "leftValue": "={{ Number($json.row_number ?? 0) }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4320,
+        -512
+      ],
+      "id": "fd629f88-a6SEU_ID_DA_PLANILHA",
+      "name": "Validação | Verificar conflito"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        4576,
+        -688
+      ],
+      "id": "a294fc2b-a582-4a00-81a4-8703d301d26c",
+      "name": "Limite | Evitar respostas duplicadas"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "Barbearia Modelo — Solicitações de Agendamento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Agendamentos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID": "={{ $('Dados | Validar confirmação pendente').first().json.confirmacaoPendente.idSolicitacao }}",
+            "Nome": "={{ $('Dados | Validar confirmação pendente').first().json.output.nome }}",
+            "Serviço": "={{ $('Dados | Validar confirmação pendente').first().json.output.servico }}",
+            "Data solicitada": "={{ $('Dados | Validar confirmação pendente').first().json.output.data }}",
+            "Horário solicitado": "={{ $('Dados | Validar confirmação pendente').first().json.output.horario }}",
+            "Status": "Pendente",
+            "Data do registro": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}",
+            "sessionId": "={{ $('Dados | Normalizar entrada Telegram').first().json.sessionId }}",
+            "profissionalId": "={{ $('Dados | Validar confirmação pendente').first().json.output.profissionalId }}",
+            "profissionalNome": "={{ $('Dados | Validar confirmação pendente').first().json.output.profissionalNome }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Serviço",
+              "displayName": "Serviço",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Data solicitada",
+              "displayName": "Data solicitada",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Horário solicitado",
+              "displayName": "Horário solicitado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Data do registro",
+              "displayName": "Data do registro",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sessionId",
+              "displayName": "sessionId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "profissionalId",
+              "displayName": "profissionalId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "profissionalNome",
+              "displayName": "profissionalNome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        5136,
+        -272
+      ],
+      "id": "a587764a-bSEU_ID_DA_PLANILHA",
+      "name": "Sheets | Registrar solicitação",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "01 | ATENDIMENTO E INTELIGÊNCIA ARTIFICIAL\nEntrada das mensagens do cliente, processamento pela IA e gerenciamento do contexto da conversa.",
+        "height": 800,
+        "width": 1780,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2624,
+        -720
+      ],
+      "id": "8c279532-987c-4c87-b5c9-918320e1d454",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## ## 02 — VALIDAÇÃO DOS AGENDAMENTOS\n\nVerifica se o cliente confirmou a solicitação e se os dados necessários estão preenchidos.\n\nEtapas:\n- Verificar autorização de registro.\n- Validar nome, serviço, data e horário.\n- Consultar solicitações existentes no Google Sheets.\n- Identificar conflitos de data e horário.\n\nSe houver conflito, o cliente recebe um aviso. Caso contrário, a solicitação segue para registro.\n\nA consulta verifica solicitações existentes, não a disponibilidade real dos profissionais.",
+        "height": 800,
+        "width": 2480,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2480,
+        -736
+      ],
+      "id": "f76SEU_ID_DA_PLANILHA",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## 03 — REGISTRO DA SOLICITAÇÃO\n\nRegistra automaticamente no Google Sheets as solicitações que passaram pelas validações.\n\nDados armazenados:\n- ID da solicitação\n- Nome do cliente\n- Serviço solicitado\n- Data e horário\n- Status: Pendente\n- Data do registro\n\nApós a gravação, o cliente recebe uma mensagem confirmando o recebimento da solicitação.\n\nImportante: o agendamento ainda depende da confirmação da equipe.",
+        "height": 816,
+        "width": 560,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5056,
+        -704
+      ],
+      "id": "d59966SEU_ID_DA_PLANILHA",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "##04 — COMUNICAÇÃO COM O CLIENTE\n\nResponsável por enviar mensagens automáticas conforme o resultado do atendimento.\n\nTipos de resposta:\n- Resposta normal: esclarece dúvidas e solicita informações.\n- Conflito de horário: informa que já existe uma solicitação no horário desejado.\n- Registro concluído: confirma que a solicitação foi salva com status Pendente.\n\nO cliente nunca deve receber uma confirmação de agendamento definitivo antes da aprovação da equipe.",
+        "height": 416,
+        "width": 1296,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        144
+      ],
+      "id": "SEU_ID_DA_PLANILHA",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8e62cbea-6f3d-47e5-b6e1-af17feed83bc",
+              "leftValue": "=\n\n{{ (() => {\n  const data = $json.output.data;\n\n  const dataSolicitada = DateTime.fromFormat(\n    data,\n    'dd/MM/yyyy',\n    { zone: 'America/Sao_Paulo' }\n  );\n\n  if (!dataSolicitada.isValid) {\n    return false;\n  }\n\n  const hoje = $now\n    .setZone('America/Sao_Paulo')\n    .startOf('day');\n\n  return dataSolicitada.startOf('day').toMillis() >= hoje.toMillis();\n})() }}\n",
+              "rightValue": "={{ $now.setZone('America/Sao_Paulo').startOf('day').toMillis() }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3696,
+        -704
+      ],
+      "id": "80edf6SEU_ID_DA_PLANILHA",
+      "name": "Validação | Verificar data passada",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "SEU_ID_DA_PLANILHA",
+              "leftValue": "=\n\n{{ (() => {\n  const agente = $json.output;\n\n  const data = DateTime.fromFormat(\n    agente.data,\n    'dd/MM/yyyy',\n    { zone: 'America/Sao_Paulo' }\n  );\n\n  const horario = agente.horario;\n\n  if (\n    !data.isValid ||\n    !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(horario)\n  ) {\n    return false;\n  }\n\n  const [hora, minuto] = horario.split(':').map(Number);\n  const minutos = hora * 60 + minuto;\n\n  const expedienteValido =\n    data.weekday >= 1 &&\n    data.weekday <= 6 &&\n    minutos >= 540 &&\n    minutos < 1140;\n\n  const agora = $now.setZone('America/Sao_Paulo');\n\n  const dataHoraSolicitada = data.set({\n    hour: hora,\n    minute: minuto,\n    second: 0\n  });\n\n  const horarioFuturo =\n    dataHoraSolicitada.toMillis() > agora.toMillis();\n\n return expedienteValido && horarioFuturo ? 1 : 0;\n})() }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3920,
+        -656
+      ],
+      "id": "SEU_ID_DA_PLANILHA",
+      "name": "Validação | Verificar expediente"
+    },
+    {
+      "parameters": {
+        "jsCode": "\n\nconst item = $input.first().json;\n\nfunction respostaSegura() {\n  return [{\n    json: {\n      output: {\n        resposta: \"Desculpe, tive um problema ao processar sua solicitação. Pode enviar sua mensagem novamente?\",\n        registrar: false,\n        nome: \"\",\n        telefone: \"\",\n        servico: \"\",\n        data: \"\",\n        horario: \"\",\n        profissionalId: \"\",\n        profissionalNome: \"\"\n      }\n    }\n  }];\n}\n\n// Normaliza o telefone: mantém somente números.\n// Remove o código internacional 55, quando informado.\nfunction normalizarTelefone(valor) {\n  let telefone = String(valor ?? \"\").replace(/\\D/g, \"\");\n\n  if (\n    (telefone.length === 12 || telefone.length === 13) &&\n    telefone.startsWith(\"55\")\n  ) {\n    telefone = telefone.slice(2);\n  }\n\n  return telefone;\n}\n\ntry {\n  let dados = item.output ?? item.text;\n\n  if (typeof dados === \"string\") {\n    const texto = dados.trim();\n\n    // Aceita JSON puro ou JSON em bloco Markdown.\n    const limpo = texto\n      .replace(/^```(?:json)?\\s*/i, \"\")\n      .replace(/\\s*```$/, \"\");\n\n    dados = JSON.parse(limpo);\n  }\n\n  if (!dados || typeof dados !== \"object\" || Array.isArray(dados)) {\n    return respostaSegura();\n  }\n\n  // Aceita também objeto com propriedade output.\n  if (dados.output && typeof dados.output === \"object\") {\n    dados = dados.output;\n  }\n\n  const camposTexto = [\n    \"resposta\",\n    \"nome\",\n    \"servico\",\n    \"data\",\n    \"horario\",\n    \"profissionalId\",\n    \"profissionalNome\"\n  ];\n\n  const camposValidos = camposTexto.every(\n    campo => typeof dados[campo] === \"string\"\n  );\n\n  if (\n    !camposValidos ||\n    typeof dados.registrar !== \"boolean\"\n  ) {\n    return respostaSegura();\n  }\n\n  // Normaliza o telefone.\n  // Se a IA ainda não recebeu o telefone, mantém vazio.\n  const telefone = normalizarTelefone(dados.telefone);\n\n  // Valida telefone brasileiro com DDD.\n  const telefoneValido = /^\\d{10,11}$/.test(telefone);\n\n  // Todos os dados necessários para o agendamento.\n  const completo = [\n    \"nome\",\n    \"servico\",\n    \"data\",\n    \"horario\",\n    \"profissionalId\",\n    \"profissionalNome\"\n  ].every(campo => dados[campo].trim() !== \"\");\n\n  const podeRegistrar =\n    dados.registrar === true &&\n    completo &&\n    telefoneValido;\n\n  let resposta = dados.resposta.trim();\n\n  // Proteção adicional: não permite avançar sem telefone válido.\n  if (dados.registrar === true && !telefoneValido) {\n    resposta = \"Para concluir sua solicitação, informe seu telefone ou WhatsApp com DDD.\";\n  }\n\n  return [{\n    json: {\n      output: {\n        resposta,\n        registrar: podeRegistrar,\n        nome: dados.nome.trim(),\n        telefone,\n        servico: dados.servico.trim(),\n        data: dados.data.trim(),\n        horario: dados.horario.trim(),\n        profissionalId: dados.profissionalId.trim().toLowerCase(),\n        profissionalNome: dados.profissionalNome.trim()\n      }\n    }\n  }];\n\n} catch (error) {\n  return respostaSegura();\n}\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -800,
+        -400
+      ],
+      "id": "42968fe0-4fba-45ed-b6cb-a72850649aaa",
+      "name": "Dados | Validar saída da IA"
+    },
+    {
+      "parameters": {
+        "jsCode": "\n\nconst dados = $input.first().json;\n\n// Busca a mensagem recebida pelo Telegram\nconst mensagem = String(\n  $('Dados | Normalizar entrada Telegram').first().json.chatInput ?? ''\n);\n\nconst output = { ...dados.output };\n\nconst confirmou =\n  /^(sim|confirmo|sim, confirmo|pode registrar|pode agendar|está correto|esta correto|isso mesmo)[.! ]*$/i\n    .test(mensagem.trim());\n\nif (output.registrar === true && !confirmou) {\n  output.registrar = false;\n}\n\nconst horarios = [\n  ...mensagem.matchAll(/\\b([01]?\\d|2[0-3]):([0-5]\\d)\\b/g)\n];\n\nif (horarios.length === 1) {\n  const hora = horarios[0][1].padStart(2, '0');\n  const minuto = horarios[0][2];\n  const horarioInformado = `${hora}:${minuto}`;\n\n  const data = DateTime.fromFormat(\n    String(output.data ?? ''),\n    'dd/MM/yyyy',\n    { zone: 'America/Sao_Paulo' }\n  );\n\n  const minutos = Number(hora) * 60 + Number(minuto);\n\n  const horarioPermitido =\n    data.isValid &&\n    data.weekday >= 1 &&\n    data.weekday <= 6 &&\n    minutos >= 540 &&\n    minutos < 1140 &&\n    data.set({\n      hour: Number(hora),\n      minute: Number(minuto),\n      second: 0\n    }).toMillis() >\n      $now.setZone('America/Sao_Paulo').toMillis();\n\n  if (!horarioPermitido) {\n    output.registrar = false;\n    output.horario = '';\n\n    output.resposta =\n      'O dia ou horário solicitado está fora do funcionamento ' +\n      'da Barbearia Modelo. Atendemos de segunda a sábado, ' +\n      'das 9h às 19h. Por favor, escolha outra data ou horário.';\n\n  } else if (!output.horario) {\n    output.horario = horarioInformado;\n\n    if (output.nome && output.servico && output.data) {\n      output.registrar = false;\n\n      output.resposta =\n        `Perfeito, ${output.nome}! Confira os dados:\\n\\n` +\n        `Nome: ${output.nome}\\n` +\n        `Serviço: ${output.servico}\\n` +\n        `Data: ${output.data}\\n` +\n        `Horário: ${output.horario}\\n\\n` +\n        'Você confirma que deseja registrar essa solicitação?';\n    }\n\n  } else if (output.horario !== horarioInformado) {\n    output.registrar = false;\n\n    output.resposta =\n      'Identifiquei uma diferença no horário solicitado. ' +\n      'Você pode confirmar qual horário deseja?';\n  }\n}\n\n\nconst dadosCompletos =\n  Boolean(output.nome?.trim()) &&\n  Boolean(output.servico?.trim()) &&\n  Boolean(output.data?.trim()) &&\n  Boolean(output.horario?.trim());\n\nconst perguntaDesnecessaria =\n  /qual (?:ser[aá]|é|o|a).*(?:servi[cç]o|nome|data|hor[aá]rio)|qual servi[cç]o voc[eê] deseja/i\n    .test(output.resposta);\n\nif (dadosCompletos && perguntaDesnecessaria && !confirmou) {\n  const data = DateTime.fromFormat(\n    output.data,\n    'dd/MM/yyyy',\n    { zone: 'America/Sao_Paulo' }\n  );\n\n  const horarioValido =\n    /^([01]\\d|2[0-3]):[0-5]\\d$/.test(output.horario);\n\n  let solicitacaoValida = false;\n\n  if (data.isValid && horarioValido) {\n    const [hora, minuto] = output.horario.split(':').map(Number);\n    const minutos = hora * 60 + minuto;\n\n    solicitacaoValida =\n      data.weekday >= 1 &&\n      data.weekday <= 6 &&\n      minutos >= 540 &&\n      minutos < 1140 &&\n      data.set({\n        hour: hora,\n        minute: minuto,\n        second: 0\n      }).toMillis() >\n        $now.setZone('America/Sao_Paulo').toMillis();\n  }\n\n  if (solicitacaoValida) {\n    output.registrar = false;\n\n    output.resposta =\n      `Perfeito, ${output.nome}! Confira os dados:\\n\\n` +\n      `Nome: ${output.nome}\\n` +\n      `Serviço: ${output.servico}\\n` +\n      `Data: ${output.data}\\n` +\n      `Horário: ${output.horario}\\n\\n` +\n      'Você confirma que deseja registrar essa solicitação?';\n  }\n}\n\n\nreturn [{\n  json: {\n    ...dados,\n    output\n  }\n}];\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -496,
+        -400
+      ],
+      "id": "0ba6ed8SEU_ID_DA_PLANILHA",
+      "name": "Dados | Conferir mensagem do cliente."
+    },
+    {
+      "parameters": {
+        "jsCode": "\n\n\n\n// Recupera os dados validados anteriormente\nconst original = $('Dados | Conferir mensagem do cliente.').first().json;\n\n// Recupera os dados normalizados do Telegram\nconst chat = $('Dados | Normalizar entrada Telegram').first().json;\n\n// Identifica a conversa do cliente\nconst sessionId = String(chat.sessionId ?? '').trim();\n\n// Recupera a mensagem enviada pelo cliente\nconst mensagem = String(chat.chatInput ?? '').trim();\n\n\nconst historico = $input.all()\n  .map(item => item.json)\n  .filter(linha =>\n    String(\n      Object.entries(linha).find(\n        ([chave]) => chave.trim().toLowerCase() === 'sessionid'\n      )?.[1] ?? ''\n    ).trim() === sessionId &&\n    String(linha.idSolicitacao ?? '').trim() !== ''\n  );\n\nconst linhas = historico.filter(linha =>\n  String(linha.status ?? '').trim() === 'Aguardando confirmação'\n);\n\n\nconst linhasOrdenadas = [...linhas].sort(\n  (a, b) => Number(b.row_number ?? 0) - Number(a.row_number ?? 0)\n);\n\nconst pendente = linhasOrdenadas[0] ?? null;\nconst output = { ...original.output };\n\n\nconst mensagemNormalizada = mensagem\n  .normalize('NFD')\n  .replace(/[\\u0300-\\u036f]/g, '')\n  .toLowerCase();\n\nconst tentativaConfirmarAntiga =\n  /\\b(confirmar|confirmacao|confirmo)\\b/.test(mensagemNormalizada) &&\n  /\\b(antiga|antigo|anterior|aquela|aquele|ja feita|ja feito)\\b/.test(mensagemNormalizada);\n\nif (tentativaConfirmarAntiga) {\n  const registroAntigo = [...historico]\n    .filter(linha =>\n      linha.nome === output.nome &&\n      linha.servico === output.servico &&\n      linha.data === output.data &&\n      linha.horario === output.horario &&\n      ['Expirada', 'Utilizada', 'Substituida'].includes(\n        String(linha.status ?? '').trim()\n      )\n    )\n    .sort((a, b) =>\n      Number(b.row_number ?? 0) - Number(a.row_number ?? 0)\n    )[0];\n\n  if (registroAntigo) {\n    output.registrar = false;\n\n    output.resposta =\n      registroAntigo.status === 'Expirada'\n        ? 'Essa solicitação antiga expirou e não pode mais ser confirmada. Se desejar, podemos iniciar uma nova solicitação.'\n        : registroAntigo.status === 'Utilizada'\n          ? 'Essa solicitação já foi registrada e encaminhada à equipe da barbearia.'\n          : 'Essa solicitação antiga foi substituída e não pode mais ser confirmada. Podemos iniciar uma nova solicitação, se desejar.';\n  }\n}\n\n\n// Identificar alterações na data ou no serviço.\nconst alterouData = Boolean(\n  pendente &&\n  output.data &&\n  output.data !== pendente.data\n);\n\nconst alterouServico = Boolean(\n  pendente &&\n  output.servico &&\n  output.servico !== pendente.servico\n);\n\n// Recuperar o horário somente quando solicitado.\n\nconst manterHorario =\n  /(?:mesmo|mesma|manter|mantendo|anterior)\\s+(?:(?:dia|data|serviço)\\s+e\\s+)?(?:o\\s+|a\\s+)?hor[aá]rio/i.test(mensagem) ||\n  /manter\\s+(?:o\\s+|a\\s+)?mesm[oa]\\s+(?:dia|data)\\s+e\\s+(?:o\\s+)?hor[aá]rio/i.test(mensagem);\n\n\nif (\n  (alterouData || alterouServico) &&\n  manterHorario &&\n  !output.horario &&\n  pendente.horario\n) {\n  const data = DateTime.fromFormat(\n    String(output.data ?? ''),\n    'dd/MM/yyyy',\n    { zone: 'America/Sao_Paulo' }\n  );\n\n  const horarioValido =\n    /^([01]\\d|2[0-3]):[0-5]\\d$/.test(\n      String(pendente.horario)\n    );\n\n  let podeRecuperar = false;\n\n  if (data.isValid && horarioValido) {\n    const [hora, minuto] = pendente.horario\n      .split(':')\n      .map(Number);\n\n    const minutos = hora * 60 + minuto;\n\n    podeRecuperar =\n      data.weekday >= 1 &&\n      data.weekday <= 6 &&\n      minutos >= 540 &&\n      minutos < 1140 &&\n      data.set({\n        hour: hora,\n        minute: minuto,\n        second: 0\n      }).toMillis() >\n        $now.setZone('America/Sao_Paulo').toMillis();\n  }\n\n  if (podeRecuperar) {\n    output.horario = pendente.horario;\n    output.registrar = false;\n\n    output.resposta =\n      `Perfeito, ${output.nome}! Confira os dados atualizados:\\n\\n` +\n      `Nome: ${output.nome}\\n` +\n      `Serviço: ${output.servico}\\n` +\n      `Data: ${output.data}\\n` +\n      `Horário: ${output.horario}\\n\\n` +\n      'Você confirma que deseja registrar essa solicitação?';\n  }\n}\n\n// Tabela de preços da Barbearia Modelo.\nconst precos = {\n  'Corte masculino': 40,\n  'Barba': 30,\n  'Corte + barba': 60,\n  'Sobrancelha': 15\n};\n\n// Identificar perguntas sobre preços.\nconst perguntaSobrePreco =\n  /\\b(quanto custa|qual (?:é|o) (?:valor|preço)|quanto fica|preço|valor)\\b/i\n    .test(mensagem);\n\nconst dadosDaSolicitacaoConferem = Boolean(\n  pendente &&\n  output.nome === pendente.nome &&\n  output.servico === pendente.servico &&\n  output.data === pendente.data\n);\n\nif (\n  perguntaSobrePreco &&\n  dadosDaSolicitacaoConferem &&\n  !output.horario &&\n  pendente.horario\n) {\n  // Recuperar o horário da solicitação pendente.\n  output.horario = pendente.horario;\n  output.registrar = false;\n\n  \nconst mensagemNormalizada = mensagem\n  .normalize('NFD')\n  .replace(/[\\u0300-\\u036f]/g, '')\n  .toLowerCase();\n\nlet servicoConsultado = output.servico;\n\nif (\n  /corte\\s*(?:\\+|e|com)\\s*barba/.test(mensagemNormalizada)\n) {\n  servicoConsultado = 'Corte + barba';\n} else if (/sobrancelha/.test(mensagemNormalizada)) {\n  servicoConsultado = 'Sobrancelha';\n} else if (/barba/.test(mensagemNormalizada)) {\n  servicoConsultado = 'Barba';\n} else if (/corte|cabelo/.test(mensagemNormalizada)) {\n  servicoConsultado = 'Corte masculino';\n}\n\nconst preco = precos[servicoConsultado];\n\n\n  const textoPreco = preco !== undefined\n    ? `O serviço ${servicoConsultado} custa ${preco.toLocaleString('pt-BR', {\n        style: 'currency',\n        currency: 'BRL'\n      })}.`\n    : 'Vou consultar o valor desse serviço com a equipe.';\n\n  output.resposta =\n    `${textoPreco}\\n\\n` +\n    `Sua solicitação continua aguardando confirmação:\\n` +\n    `Nome: ${output.nome}\\n` +\n    `Serviço: ${output.servico}\\n` +\n    `Data: ${output.data}\\n` +\n    `Horário: ${output.horario}\\n\\n` +\n    'Você confirma que deseja registrar essa solicitação?';\n}\n\n// Preservar a proteção contra registro sem validação.\nif (output.registrar === true) {\n  output.registrar = false;\n\n  output.resposta = pendente\n    ? 'Encontrei sua solicitação pendente. Ainda preciso validar os dados antes de registrá-la.'\n    : 'Não encontrei uma solicitação aguardando confirmação. Vamos revisar os dados antes de continuar.';\n}\n\nreturn [{\n  json: {\n    ...original,\n    output,\n    confirmacaoPendente: pendente\n  }\n}];\n\n\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -128,
+        -400
+      ],
+      "id": "bf4b233d-eee6-4050-838c-1b650dd2c374",
+      "name": "Dados | Proteger confirmação"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "Barbearia Modelo — Solicitações de Agendamento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "ConfirmacoesPendentes",
+          "mode": "list",
+          "cachedResultName": "ConfirmacoesPendentes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit#gid=1836919310"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nome": "={{ $('Dados | Conferir mensagem do cliente.').first().json.output.nome }}",
+            "servico": "={{ $('Dados | Conferir mensagem do cliente.').first().json.output.servico }}",
+            "data": "={{ $('Dados | Conferir mensagem do cliente.').first().json.output.data }}",
+            "horario": "={{ String($('Dados | Proteger confirmação').first().json.output.horario ?? '').trim() }}",
+            "status": "Aguardando confirmação",
+            "criadoEm": "={{ $now.setZone('America/Sao_Paulo').toISO() }}",
+            "idSolicitacao": "={{ $execution.id }}",
+            "sessionId": "={{ $('Dados | Normalizar entrada Telegram').first().json.sessionId }}",
+            "profissionalId": "={{ String($('Dados | Conferir mensagem do cliente.').first().json.output.profissionalId ?? '').trim().toLowerCase() }}",
+            "profissionalNome": "={{ $('Dados | Conferir mensagem do cliente.').first().json.output.profissionalNome }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "sessionId",
+              "displayName": "sessionId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "servico",
+              "displayName": "servico",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "horario",
+              "displayName": "horario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "criadoEm",
+              "displayName": "criadoEm",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "idSolicitacao",
+              "displayName": "idSolicitacao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "profissionalId",
+              "displayName": "profissionalId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "profissionalNome",
+              "displayName": "profissionalNome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1968,
+        384
+      ],
+      "id": "b58e87cd-2SEU_ID_DA_PLANILHA",
+      "name": "Sheets | Salvar confirmação pendente.",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "Barbearia Modelo - Solicitaçoes de Agendamento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "ConfirmacoesPendentes",
+          "mode": "list",
+          "cachedResultName": "ConfirmacoesPendentes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit#gid=1836919310"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "=sessionId",
+              "lookupValue": "={{ $('Dados | Normalizar entrada Telegram').first().json.sessionId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -288,
+        -400
+      ],
+      "id": "b66e7adf-942e-45a4-96cc-cbe9838c51c0",
+      "name": "Sheets | Consultar confirmação pendente",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "aa5748b4-ed8f-46b7-ab1c-18d394d4951b",
+              "leftValue": "=\n{{ (() => {\n  const o = $json.output;\n  const p = $json.confirmacaoPendente;\n\nconst mensagem = String(\n  $('Dados | Normalizar entrada Telegram').first().json.chatInput ?? ''\n).trim();\n\n  const clienteEstaConfirmando =\n    /^(sim|confirmo|sim, confirmo|pode registrar|pode agendar|está correto|esta correto|isso mesmo)[.! ]*$/i.test(mensagem);\n\n  // Impede transformar a confirmação de uma solicitação antiga\n  // em uma nova solicitação pendente.\n  const tentativaConfirmarAnterior =\n    /\\b(confirmar|confirmação|confirmo)\\b/i.test(mensagem) &&\n    /\\b(antiga|antigo|anterior|aquela|aquele|já feita|já feito)\\b/i.test(mensagem);\n\n  const resumoCompleto =\n    !clienteEstaConfirmando &&\n    !tentativaConfirmarAnterior &&\n    o.registrar === false &&\n    !!o.nome &&\n    !!o.servico &&\n    !!o.data &&\n    !!o.horario &&\n    /(confirma|registrar|agendar|deseja prosseguir)/i.test(o.resposta);\n\n  const jaExiste = Boolean(\n    p &&\n    p.nome === o.nome &&\n    p.servico === o.servico &&\n    p.data === o.data &&\n    p.horario === o.horario\n  );\n\n  const data = DateTime.fromFormat(\n    o.data,\n    'dd/MM/yyyy',\n    { zone: 'America/Sao_Paulo' }\n  );\n\n  const horarioValido =\n    /^([01]\\d|2[0-3]):[0-5]\\d$/.test(o.horario);\n\n  let expedienteValido = false;\n\n  if (data.isValid && horarioValido) {\n    const [hora, minuto] = o.horario.split(':').map(Number);\n    const minutos = hora * 60 + minuto;\n\n    expedienteValido =\n      data.weekday >= 1 &&\n      data.weekday <= 6 &&\n      minutos >= 540 &&\n      minutos < 1140 &&\n      data.set({\n        hour: hora,\n        minute: minuto\n      }).toMillis() >\n        $now.setZone('America/Sao_Paulo').toMillis();\n  }\n\n  return resumoCompleto &&\n    !jaExiste &&\n    expedienteValido ? 1 : 0;\n})() }}\n",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        240,
+        -256
+      ],
+      "id": "077aSEU_ID_DA_PLANILHA",
+      "name": "Validação | Salvar resumo pendente?"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst original = $('Dados | Proteger confirmação').first().json;\n\nconst output = { ...(original.output ?? {}) };\n\nconst mensagemOriginal = String(\n  $('Dados | Normalizar entrada Telegram').first().json.chatInput ?? ''\n);\n\nconst mensagem = mensagemOriginal\n  .toLowerCase()\n  .replace(/\\s*\\d{1,2}:\\d{2}\\s*$/, '')\n  .replace(/[.,!?;]+/g, ' ')\n  .replace(/\\s+/g, ' ')\n  .trim();\n\n// Reconhece confirmações explícitas do cliente.\nconst confirmou = /^(sim|confirmo|sim confirmo|sim eu confirmo|pode registrar|pode agendar|confirmo os dados|está correto|esta correto|isso mesmo|confirmado|confirmada)$/.test(mensagem);\n\nconst pendente = original.confirmacaoPendente;\n\nconst criadoEm = pendente?.criadoEm\n  ? new Date(pendente.criadoEm)\n  : null;\n\nconst agora = new Date();\n\nconst prazoMinutos = 30;\nconst prazoMs = prazoMinutos * 60 * 1000;\n\nconst idadeMs = criadoEm\n  ? agora.getTime() - criadoEm.getTime()\n  : null;\n\nconst dentroDoPrazo = Boolean(\n  criadoEm &&\n  !Number.isNaN(criadoEm.getTime()) &&\n  idadeMs >= 0 &&\n  idadeMs <= prazoMs\n);\n\n// Os quatro campos principais precisam existir\n// e corresponder exatamente à solicitação pendente.\nconst camposObrigatorios = [\n  'nome',\n  'servico',\n  'data',\n  'horario'\n];\n\nconst dadosObrigatoriosConferem = Boolean(\n  pendente &&\n  camposObrigatorios.every(campo => {\n    const valorAtual = String(output[campo] ?? '').trim();\n    const valorPendente = String(pendente[campo] ?? '').trim();\n\n    return valorAtual !== '' &&\n      valorPendente !== '' &&\n      valorAtual.toLowerCase() === valorPendente.toLowerCase();\n  })\n);\n\n// Se a planilha já tiver os dados do profissional,\n// eles também precisam corresponder.\nconst profissionalIdConfere = !pendente?.profissionalId ||\n  String(output.profissionalId ?? '').trim() ===\n  String(pendente.profissionalId).trim();\n\nconst profissionalNomeConfere = !pendente?.profissionalNome ||\n  String(output.profissionalNome ?? '').trim().toLowerCase() ===\n  String(pendente.profissionalNome).trim().toLowerCase();\n\nconst dadosConferem =\n  dadosObrigatoriosConferem &&\n  profissionalIdConfere &&\n  profissionalNomeConfere;\n\nconst statusValido =\n  pendente?.status === 'Aguardando confirmação';\n\nconst confirmacaoValidada =\n  confirmou &&\n  dadosConferem &&\n  dentroDoPrazo &&\n  statusValido;\n\noutput.registrar = confirmacaoValidada;\n\n// Recupera os dados oficiais da solicitação pendente.\n// Se os campos de profissional ainda não existirem\n// na planilha, preserva os valores recebidos da IA.\nif (confirmacaoValidada) {\n  for (const campo of [\n    'nome',\n    'servico',\n    'data',\n    'horario',\n    'profissionalId',\n    'profissionalNome'\n  ]) {\n    if (pendente[campo] !== undefined &&\n        pendente[campo] !== null &&\n        String(pendente[campo]).trim() !== '') {\n      output[campo] = pendente[campo];\n    }\n  }\n}\n\nreturn [{\n  json: {\n    ...original,\n    output,\n    confirmacaoValidada,\n    clienteConfirmou: confirmou,\n    dadosConferem,\n    dentroDoPrazo,\n    statusValido,\n    mensagemNormalizada: mensagem,\n    idadeConfirmacaoMinutos: idadeMs !== null\n      ? Math.floor(idadeMs / 60000)\n      : null\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        256,
+        -560
+      ],
+      "id": "d47e05da-cb92-4a44-8fb3-d35aa8605058",
+      "name": "Dados | Validar confirmação pendente"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "Barbearia Modelo - Solicitaçoes de Agendamento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "ConfirmacoesPendentes",
+          "mode": "list",
+          "cachedResultName": "ConfirmacoesPendentes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit#gid=1836919310"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "idSolicitacao": "={{ $('Dados | Proteger confirmação').first().json.confirmacaoPendente.idSolicitacao }}",
+            "status": "Utilizada"
+          },
+          "matchingColumns": [
+            "idSolicitacao"
+          ],
+          "schema": [
+            {
+              "id": "sessionId ",
+              "displayName": "sessionId ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "servico",
+              "displayName": "servico",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "horario",
+              "displayName": "horario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "criadoEm",
+              "displayName": "criadoEm",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "idSolicitacao",
+              "displayName": "idSolicitacao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        5312,
+        -112
+      ],
+      "id": "d48689c7-39e5-48aa-899d-54ca477a2f5a",
+      "name": "Sheets | Marcar confirmação utilizada",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "74a6ad08-SEU_ID_DA_PLANILHA",
+              "leftValue": "={{ \n  $json.clienteConfirmou === true &&\n  $json.dadosConferem === true &&\n  $json.dentroDoPrazo === true &&\n  $json.confirmacaoPendente?.status === 'Aguardando confirmação'\n}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        496,
+        -560
+      ],
+      "id": "88SEU_ID_DA_PLANILHA",
+      "name": "Validação | Autorizar confirmação?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cc0d238f-0fab-4d42-9baa-1f788b3a170c",
+              "leftValue": "={{\n  Boolean($json.confirmacaoPendente?.row_number) &&\n  $json.confirmacaoPendente?.status === 'Aguardando confirmação' &&\n  /^(sim|confirmo|confirmar|sim confirmo|pode confirmar|pode registrar|confirmado|confirmada|isso)$/.test(\n    String($('Dados | Normalizar entrada Telegram').first().json.chatInput ?? '')\n      .toLowerCase()\n      .replace(/\\s*\\d{1,2}:\\d{2}\\s*$/, '')\n      .replace(/[.,!?]/g, ' ')\n      .replace(/\\s+/g, ' ')\n      .trim()\n  )\n}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        32,
+        -400
+      ],
+      "id": "c88907ab-7585-402a-b571-f320874df858",
+      "name": "Validação | Cliente está confirmando?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "Barbearia Modelo - Solicitaçoes de Agendamento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "ConfirmacoesPendentes",
+          "mode": "list",
+          "cachedResultName": "ConfirmacoesPendentes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit#gid=1836919310"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "idSolicitacao": "={{ $('Dados | Proteger confirmação').first().json.confirmacaoPendente?.idSolicitacao ?? '' }}",
+            "status": "Substituida"
+          },
+          "matchingColumns": [
+            "idSolicitacao"
+          ],
+          "schema": [
+            {
+              "id": "sessionId ",
+              "displayName": "sessionId ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "servico",
+              "displayName": "servico",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "horario",
+              "displayName": "horario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "criadoEm",
+              "displayName": "criadoEm",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "idSolicitacao",
+              "displayName": "idSolicitacao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1760,
+        192
+      ],
+      "id": "08bSEU_ID_DA_PLANILHA",
+      "name": "Sheets | Cancelar confirmação anterior.",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b9acbf3a-bd7d-4005-a226-252a24836740",
+              "leftValue": "={{ (() => {\n  const atual = $json.output;\n  const anterior = $json.confirmacaoPendente;\n\n  if (!anterior?.idSolicitacao) {\n    return false;\n  }\n\n  const dadosMudaram =\n    atual.nome !== anterior.nome ||\n    atual.servico !== anterior.servico ||\n    atual.data !== anterior.data ||\n    atual.horario !== anterior.horario ||\n    atual.profissionalId !== anterior.profissionalId ||\natual.profissionalNome !== anterior.profissionalNome;\n\n  return dadosMudaram;\n})() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1296,
+        208
+      ],
+      "id": "99ac4SEU_ID_DA_PLANILHA",
+      "name": "Validação | Existe confirmação anterior?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4bea7SEU_ID_DA_PLANILHA",
+              "leftValue": "={{ \n  $json.clienteConfirmou === true &&\n  $json.dentroDoPrazo === false &&\n  !!$json.confirmacaoPendente?.idSolicitacao &&\n  $json.confirmacaoPendente?.status === 'Aguardando confirmação'\n}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1200,
+        -496
+      ],
+      "id": "e94SEU_ID_DA_PLANILHA",
+      "name": "Validação | Confirmação expirada?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "Barbearia Modelo - Solicitaçoes de Agendamento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "ConfirmacoesPendentes",
+          "mode": "list",
+          "cachedResultName": "ConfirmacoesPendentes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit#gid=1836919310"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "idSolicitacao": "={{ $json.confirmacaoPendente.idSolicitacao }}",
+            "status": "Expirada"
+          },
+          "matchingColumns": [
+            "idSolicitacao"
+          ],
+          "schema": [
+            {
+              "id": "sessionId",
+              "displayName": "sessionId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "servico",
+              "displayName": "servico",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "horario",
+              "displayName": "horario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "criadoEm",
+              "displayName": "criadoEm",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "idSolicitacao",
+              "displayName": "idSolicitacao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3360,
+        -384
+      ],
+      "id": "4f02b4a9-f94b-40f4-800b-4eaaf491e6d0",
+      "name": "Sheets | Marcar confirmação expirada",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "02 | TRATAMENTO E VALIDAÇÃO DE DADOS\n\nProcessa a resposta da inteligência artificial, valida as informações fornecidas pelo cliente e prepara os dados para as próximas etapas do atendimento.",
+        "height": 800,
+        "width": 452,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -816,
+        -720
+      ],
+      "typeVersion": 1,
+      "id": "088e6bfSEU_ID_DA_PLANILHA",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "03 | CONTROLE DE CONFIRMAÇÕES\n\nGerencia as solicitações pendentes, valida a confirmação explícita do cliente, controla o prazo de 30 minutos e impede o uso de confirmações expiradas ou já utilizadas.",
+        "height": 800,
+        "width": 2724
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -320,
+        -720
+      ],
+      "typeVersion": 1,
+      "id": "00963SEU_ID_DA_PLANILHA",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "05 | REGISTROS E ATUALIZAÇÕES — GOOGLE SHEETS\n\nRegistra solicitações de agendamento, armazena confirmações pendentes e atualiza o status das confirmações utilizadas ou expiradas.",
+        "height": 512,
+        "width": 996,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1136,
+        112
+      ],
+      "typeVersion": 1,
+      "id": "90b77SEU_ID_DA_PLANILHA",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "00 | CONFIGURAÇÕES DO CLIENTE\n\nEmpresa: Barbearia Modelo\nSegmento: Barbearia\nHorário: Segunda a sábado, 09h às 19h\n\nServiços e preços:\n- Corte masculino — R$ 40\n- Barba — R$ 30\n- Corte + barba — R$ 60\n- Sobrancelha — R$ 15\n\nIntegrações: Groq + Google Sheets + Chat n8n\n\nRegra comercial: O agente registra solicitações de agendamento. A confirmação definitiva depende da equipe.\n\nPersonalizar para cada cliente: Nome, endereço, serviços, preços, horários, regras de atendimento, planilhas e credenciais.",
+        "height": 800,
+        "width": 528,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -3168,
+        -720
+      ],
+      "typeVersion": 1,
+      "id": "SEU_ID_DA_PLANILHA",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -2608,
+        -464
+      ],
+      "id": "f8dSEU_ID_DA_PLANILHA",
+      "name": "Telegram Trigger",
+      "webhookId": "70d5603SEU_ID_DA_PLANILHA",
+      "credentials": {
+        "telegramApi": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Recebe os dados enviados pelo Telegram Trigger\nconst mensagemTelegram = $input.first().json.message;\n\n// Extrai as informações da conversa\nconst chatId = mensagemTelegram.chat.id;\nconst nomeCliente = mensagemTelegram.from.first_name;\nconst mensagemCliente = mensagemTelegram.text ?? \"\";\n\n// Organiza os dados para os próximos nós\nreturn [\n  {\n    json: {\n      chatId: chatId,\n      sessionId: String(chatId),\n      nomeCliente: nomeCliente,\n      chatInput: mensagemCliente,\n      canal: \"telegram\"\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2400,
+        -480
+      ],
+      "id": "4e40ecf9-9aSEU_ID_DA_PLANILHA",
+      "name": "Dados | Normalizar entrada Telegram"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Dados | Normalizar entrada Telegram').first().json.chatId }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        624,
+        288
+      ],
+      "id": "cd3747fd-5303-4d04-a05c-4015f2b03dbf",
+      "name": "Telegram | Responder cliente",
+      "webhookId": "757SEU_ID_DA_PLANILHA",
+      "credentials": {
+        "telegramApi": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Dados | Normalizar entrada Telegram').first().json.chatId }}",
+        "text": "={{ (() => {\n  const dados = $('Dados | Validar confirmação pendente').first().json.output;\n\n  return `Perfeito, ${dados.nome}! Sua solicitação foi registrada com sucesso.\\n\\n` +\n    `Serviço: ${dados.servico}\\n` +\n    `Data: ${dados.data}\\n` +\n    `Horário: ${dados.horario}\\n\\n` +\n    `Status: Pendente de confirmação pela equipe da barbearia.\\n\\n` +\n    `Aguarde o contato da nossa equipe para confirmar o agendamento.`;\n})() }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5488,
+        -288
+      ],
+      "id": "c367aad3-e875-4406-adac-0a8e53d52262",
+      "name": "Send a text message",
+      "webhookId": "0ab0957SEU_ID_DA_PLANILHA",
+      "credentials": {
+        "telegramApi": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Dados | Normalizar entrada Telegram').first().json.chatId }}",
+        "text": "={{ (() => {\n  const dados = $('Dados | Validar confirmação pendente').first().json;\n\n  if (!dados.confirmacaoPendente) {\n    return 'Não encontrei uma solicitação aguardando sua confirmação. Vamos revisar os dados do agendamento?';\n  }\n\n  if (!dados.dentroDoPrazo) {\n    return 'Sua solicitação expirou após 30 minutos. Precisamos revisar os dados antes de continuar.';\n  }\n\n  if (!dados.dadosConferem) {\n    return 'Encontrei uma diferença nos dados da solicitação. Vamos conferir nome, serviço, data e horário novamente?';\n  }\n\n  return 'Não foi possível validar sua confirmação. Vamos revisar a solicitação antes de continuar.';\n})() }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3184,
+        -48
+      ],
+      "id": "03d36e2f-775SEU_ID_DA_PLANILHA",
+      "name": "Telegram | Avisar confirmação inválida",
+      "webhookId": "55c6c0d2-aaf4-42bb-968e-e9f8942a4ff8",
+      "credentials": {
+        "telegramApi": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Dados | Normalizar entrada Telegram').first().json.chatId }}",
+        "text": "={{ 'A data solicitada já passou ou é inválida. Por favor, escolha uma data atual ou futura para seu atendimento.' }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3920,
+        -464
+      ],
+      "id": "233c8c7f-abc9-409f-9e2f-cab0ea5a7004",
+      "name": "Send a text message1",
+      "webhookId": "b4d7c069-87d6-40b4-bfae-093971f3ac34",
+      "credentials": {
+        "telegramApi": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Dados | Normalizar entrada Telegram').first().json.chatId }}",
+        "text": "={{ 'O dia ou horário solicitado está fora do funcionamento da Barbearia Modelo. Atendemos de segunda a sábado, das 9h às 19h. Por favor, escolha outra data ou horário.' }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4128,
+        -480
+      ],
+      "id": "eee67a45-80c3-49f5-aa09-92880247f663",
+      "name": "Telegram | Avisar fora do expediente",
+      "webhookId": "b4d7c069-87d6-40b4-bfae-093971f3ac34",
+      "credentials": {
+        "telegramApi": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Dados | Normalizar entrada Telegram').first().json.chatId }}",
+        "text": "={{ \"Já existe uma solicitação para o dia \" + $json[\"Data solicitada\"] + \" às \" + $json[\"Horário solicitado\"] + \". Esse horário precisa ser verificado pela equipe. Gostaria de solicitar outro horário?\" }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4784,
+        -688
+      ],
+      "id": "7f2e4935-2564-4327-8b99-629327946864",
+      "name": "Telegram | Avisar fora do expediente1",
+      "webhookId": "b4d7c069-87d6-40b4-bfae-093971f3ac34",
+      "credentials": {
+        "telegramApi": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9bcfSEU_ID_DA_PLANILHA",
+              "leftValue": "={{ $json.chatInput?.trim().toLowerCase() }}",
+              "rightValue": "/start",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1664,
+        -464
+      ],
+      "id": "4d77072a-ed24-43e4-83de-a5ad62062248",
+      "name": "Validação | É comando /start?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Dados | Normalizar entrada Telegram').first().json.chatId }}",
+        "text": "💈 BARBEARIA MODELO - AGS PRIME TECH  \n\nOlá! 👋 Seja bem-vindo à nossa demonstração de atendimento com Inteligência Artificial!  Aqui você pode experimentar como um assistente virtual pode ajudar sua barbearia a:\n\n✅ Responder dúvidas automaticamente.\n✅ Informar serviços, preços e horários. \n✅ Receber solicitações de agendamento. \n✅ Organizar pedidos para confirmação da equipe.\n\n💬 Experimente agora! Pergunte o preço de um corte ou solicite um agendamento.  \n\n⚠️ Esta é uma barbearia fictícia. Os agendamentos são apenas simulações.  \n\n🚀 Tecnologia desenvolvida pela AGS Prime Tech.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1088,
+        -672
+      ],
+      "id": "482f2492-SEU_ID_DA_PLANILHA",
+      "name": "Send a text message2",
+      "webhookId": "6722c669-8cca-454a-a440-9f5b71f98c2a",
+      "credentials": {
+        "telegramApi": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://ags-barbearia-api.onrender.com/api/profissionais",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -2128,
+        -224
+      ],
+      "id": "bb8d9ceb-ca37-4ecb-ba82-bc3f7f323c81",
+      "name": "API | Consultar profissionais",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -1872,
+        -464
+      ],
+      "id": "2f00eaa3-e537-4328-a67c-bb94604f4d9f",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "url": "https://ags-barbearia-api.onrender.com/api/horarios/ocupados",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "data",
+              "value": "={{ (() => {\n  const data = String($('Dados | Validar saída da IA').first().json.output.data ?? '').trim();\n\n  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(data)) return data;\n\n  const match = data.match(/^(\\d{2})\\/(\\d{2})\\/(\\d{4})$/);\n\n  return match ? `${match[3]}-${match[2]}-${match[1]}` : '';\n})() }}"
+            },
+            {
+              "name": "profissionalId",
+              "value": "={{ $('Dados | Validar saída da IA').first().json.output.profissionalId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        464,
+        -368
+      ],
+      "id": "5e668b82-67f6-4fba-a9cc-88cdb4dde694",
+      "name": "API | Consultar horários ocupados"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst original = $('Validação | Salvar resumo pendente?').first().json;\n\nconst api = $input.first().json;\n\nconst dataOriginal = String(original.output?.data ?? '').trim();\n\nconst dataEsperada = /^\\d{2}\\/\\d{2}\\/\\d{4}$/.test(dataOriginal)\n  ? `${dataOriginal.slice(6)}-${dataOriginal.slice(3, 5)}-${dataOriginal.slice(0, 2)}`\n  : dataOriginal;\n\nconst profissionalIdEsperado = String(\n  original.output?.profissionalId ?? ''\n).trim();\n\nconst horarioSolicitado = String(\n  original.output?.horario ?? ''\n).trim();\n\nconst horariosOcupados = Array.isArray(api.horariosOcupados)\n  ? api.horariosOcupados.map(h => String(h).trim())\n  : [];\n\nconst consultaValida =\n  api.sucesso === true &&\n  api.data === dataEsperada &&\n  String(api.profissional?.id ?? '').trim() === profissionalIdEsperado;\n\nconst horarioOcupado = horariosOcupados.includes(horarioSolicitado);\n\nconst horarioDisponivel = consultaValida && !horarioOcupado;\n\nreturn [{\n  json: {\n    ...original,\n    disponibilidade: api,\n    consultaDisponibilidadeValida: consultaValida,\n    horarioOcupado,\n    horarioDisponivel\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        -384
+      ],
+      "id": "SEU_ID_DA_PLANILHA",
+      "name": "Dados | Reunir solicitação e disponibilidade"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "2f6b5d9a-8846-445f-ab8d-7059d28cf564",
+              "leftValue": "={{ $json.consultaDisponibilidadeValida && $json.horarioDisponivel }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        896,
+        192
+      ],
+      "id": "4d735efe-SEU_ID_DA_PLANILHA",
+      "name": "Validação | Horário disponível?"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "Barbearia Modelo - Solicitaçoes de Agendamento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "ConfirmacoesPendentes",
+          "mode": "list",
+          "cachedResultName": "ConfirmacoesPendentes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit#gid=1836919310"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "data",
+              "lookupValue": "={{ $('Dados | Reunir solicitação e disponibilidade').first().json.output.data }}"
+            },
+            {
+              "lookupColumn": "profissionalId",
+              "lookupValue": "={{ String($('Dados | Reunir solicitação e disponibilidade').first().json.output.profissionalId ?? '').trim().toLowerCase() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        832,
+        -432
+      ],
+      "id": "5affc079-SEU_ID_DA_PLANILHA",
+      "name": "Sheets | Consultar conflitos pendentes",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "Barbearia Modelo - Solicitaçoes de Agendamento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Agendamentos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Data solicitada",
+              "lookupValue": "={{ $('Dados | Reunir solicitação e disponibilidade').first().json.output.data }}"
+            },
+            {
+              "lookupColumn": "profissionalId",
+              "lookupValue": "={{ String($('Dados | Reunir solicitação e disponibilidade').first().json.output.profissionalId ?? '').trim().toLowerCase() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        768,
+        -160
+      ],
+      "id": "020a532b-95eb-4b19-a558-57693ed2c9be",
+      "name": "Sheets | Consultar agendamentos existentes",
+      "executeOnce": false,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1008,
+        -320
+      ],
+      "id": "2SEU_ID_DA_PLANILHA",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a7SEU_ID_DA_PLANILHA",
+              "leftValue": "={{ $json.podeCriarSolicitacao }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1360,
+        -304
+      ],
+      "id": "7d924903-cef2-4ceb-88a3-0c824c34d412",
+      "name": "Validação | Pode criar solicitação?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $json;\n\nconst output = item.output ?? {};\n\nconst nome = output.nome || 'Tudo bem';\nconst data = output.data || '';\nconst horario = String(output.horario ?? '').trim();\nconst profissional = output.profissionalNome || 'o profissional escolhido';\n\nconst motivo = item.motivoBloqueio;\n\nlet text = '';\n\nif (motivo === 'horario_ocupado_no_firestore') {\n  text = `Olá, ${nome}! O horário das ${horario} do dia ${data} já está ocupado na agenda de ${profissional}.\n\nGostaria de escolher outro horário?`;\n\n} else if (motivo === 'solicitacao_de_outro_cliente') {\n  text = `Olá, ${nome}! Esse horário acabou de receber outra solicitação para ${profissional}.\n\nPara evitar conflitos, precisamos verificar outro horário.\n\nGostaria de escolher uma nova opção?`;\n\n} else if (motivo === 'solicitacao_duplicada') {\n  text = `Olá, ${nome}! Identificamos que você já possui uma solicitação para ${data} às ${horario} com ${profissional}.\n\nPara evitar registros duplicados, não criamos uma nova solicitação.\n\nGostaria de alterar o horário?`;\n\n} else if (motivo === 'falha_na_consulta') {\n  text = `Olá, ${nome}! Não conseguimos consultar a disponibilidade da agenda neste momento.\n\nSua solicitação não foi registrada. Por favor, tente novamente em instantes.`;\n\n} else {\n  text = `Olá, ${nome}! Não foi possível liberar esse horário neste momento.\n\nGostaria de tentar outro horário?`;\n}\n\nreturn {\n  ...item,\n  text\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        -192
+      ],
+      "id": "SEU_ID_DA_PLANILHA",
+      "name": "Dados | Preparar aviso de conflito"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst solicitacao = $('Dados | Reunir solicitação e disponibilidade').first().json;\n\nconst pendentes = $('Sheets | Consultar conflitos pendentes')\n  .all()\n  .map(item => item.json);\n\nconst agendamentos = $('Sheets | Consultar agendamentos existentes')\n  .all()\n  .map(item => item.json);\n\nconst agora = new Date();\nconst prazoMs = 30 * 60 * 1000;\n\nfunction normalizarTexto(valor) {\n  return String(valor ?? '')\n    .normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .trim()\n    .toLowerCase();\n}\n\nfunction normalizarData(valor) {\n  const data = String(valor ?? '').trim();\n\n  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(data)) {\n    return data;\n  }\n\n  const match = data.match(/^(\\d{2})\\/(\\d{2})\\/(\\d{4})$/);\n\n  return match\n    ? `${match[3]}-${match[2]}-${match[1]}`\n    : data;\n}\n\nfunction normalizarHorario(valor) {\n  const horario = String(valor ?? '').trim();\n  const match = horario.match(/^(\\d{1,2}):(\\d{2})$/);\n\n  return match\n    ? `${match[1].padStart(2, '0')}:${match[2]}`\n    : horario;\n}\n\nfunction normalizarId(valor) {\n  return String(valor ?? '').trim().toLowerCase();\n}\n\nconst output = solicitacao.output ?? {};\n\nconst dataSolicitada = normalizarData(output.data);\nconst horarioSolicitado = normalizarHorario(output.horario);\nconst profissionalId = normalizarId(output.profissionalId);\nconst sessionId = String(\n  $('Dados | Normalizar entrada Telegram').first().json.sessionId ?? ''\n);\n\nfunction correspondeSolicitacao(linha) {\n  const dataLinha = normalizarData(\n    linha.data ?? linha['Data solicitada']\n  );\n\n  const horarioLinha = normalizarHorario(\n    linha.horario ?? linha['Horário solicitado']\n  );\n\n  const profissionalLinha = normalizarId(\n    linha.profissionalId\n  );\n\n  return (\n    dataLinha === dataSolicitada &&\n    horarioLinha === horarioSolicitado &&\n    profissionalLinha === profissionalId\n  );\n}\n\n// Confirmações pendentes: somente as que continuam dentro\n// do prazo de 30 minutos são consideradas ativas.\nfunction pendenciaAtiva(linha) {\n  if (\n    normalizarTexto(linha.status) !==\n    'aguardando confirmacao'\n  ) {\n    return false;\n  }\n\n  const criadaEm = new Date(linha.criadoEm);\n\n  // Se a data de criação não puder ser validada,\n  // considera a pendência como conflito por segurança.\n  if (Number.isNaN(criadaEm.getTime())) {\n    return true;\n  }\n\n  const idade = agora.getTime() - criadaEm.getTime();\n\n  return idade >= 0 && idade <= prazoMs;\n}\n\n// Registros da aba Agendamentos que ocupam a agenda.\nfunction agendamentoAtivo(linha) {\n  const status = normalizarTexto(linha.Status ?? linha.status);\n\n  return [\n    'pendente',\n    'pendente de confirmacao',\n    'confirmado',\n    'confirmada',\n    'agendado',\n    'reservado'\n  ].includes(status);\n}\n\nconst conflitosPendentes = pendentes.filter(linha =>\n  linha.data !== undefined &&\n  correspondeSolicitacao(linha) &&\n  pendenciaAtiva(linha)\n);\n\nconst conflitosAgendamentos = agendamentos.filter(linha =>\n  (\n    linha['Data solicitada'] !== undefined ||\n    linha.data !== undefined\n  ) &&\n  correspondeSolicitacao(linha) &&\n  agendamentoAtivo(linha)\n);\n\nconst conflitosEncontrados = [\n  ...conflitosPendentes,\n  ...conflitosAgendamentos\n];\n\n// Diferencia uma solicitação da própria conversa\n// de uma solicitação feita por outro cliente.\nconst solicitacaoDuplicada = conflitosEncontrados.some(linha =>\n  String(linha.sessionId ?? '') === sessionId\n);\n\nconst conflitoOutroCliente = conflitosEncontrados.some(linha =>\n  String(linha.sessionId ?? '') !== sessionId\n);\n\nconst horariosOcupados = Array.isArray(\n  solicitacao.disponibilidade?.horariosOcupados\n)\n  ? solicitacao.disponibilidade.horariosOcupados.map(\n      normalizarHorario\n    )\n  : [];\n\nconst horarioOcupadoFirestore =\n  horariosOcupados.includes(horarioSolicitado);\n\nconst consultaDisponibilidadeValida =\n  solicitacao.consultaDisponibilidadeValida === true;\n\nconst conflitoDeHorario =\n  horarioOcupadoFirestore || conflitoOutroCliente;\n\nconst podeCriarSolicitacao =\n  consultaDisponibilidadeValida &&\n  !conflitoDeHorario &&\n  !solicitacaoDuplicada;\n\nlet motivoBloqueio = null;\n\nif (!consultaDisponibilidadeValida) {\n  motivoBloqueio = 'falha_na_consulta';\n} else if (horarioOcupadoFirestore) {\n  motivoBloqueio = 'horario_ocupado_no_firestore';\n} else if (conflitoOutroCliente) {\n  motivoBloqueio = 'solicitacao_de_outro_cliente';\n} else if (solicitacaoDuplicada) {\n  motivoBloqueio = 'solicitacao_duplicada';\n}\n\nreturn [{\n  json: {\n    ...solicitacao,\n\n    conflitosPendentes,\n    conflitosAgendamentos,\n\n    quantidadeConflitosPendentes: conflitosPendentes.length,\n    quantidadeConflitosAgendamentos: conflitosAgendamentos.length,\n\n    horarioOcupadoFirestore,\n    conflitoOutroCliente,\n    solicitacaoDuplicada,\n    conflitoDeHorario,\n\n    consultaDisponibilidadeValida,\n    podeCriarSolicitacao,\n    motivoBloqueio\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1152,
+        -304
+      ],
+      "id": "630fb85c-d9b2-4570-af9e-d5327ddd7837",
+      "name": "Dados | Consolidar conflitos"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Validar dados do agendamento": {
+      "main": [
+        [
+          {
+            "node": "Validação | Verificar data passada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente IA | Atendimento Barbearia": {
+      "main": [
+        [
+          {
+            "node": "Dados | Validar saída da IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq | Modelo principa": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente IA | Atendimento Barbearia",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memória | Histórico da conversa": {
+      "ai_memory": [
+        [
+          {
+            "node": "Agente IA | Atendimento Barbearia",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validação | Registrar solicitação?": {
+      "main": [
+        [
+          {
+            "node": "Validar dados do agendamento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Dados | Preparar resposta": {
+      "main": [
+        [
+          {
+            "node": "Telegram | Responder cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets | Consultar horários": {
+      "main": [
+        [
+          {
+            "node": "Validação | Verificar conflito",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validação | Verificar conflito": {
+      "main": [
+        [
+          {
+            "node": "Limite | Evitar respostas duplicadas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sheets | Registrar solicitação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets | Registrar solicitação": {
+      "main": [
+        [
+          {
+            "node": "Sheets | Marcar confirmação utilizada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limite | Evitar respostas duplicadas": {
+      "main": [
+        [
+          {
+            "node": "Telegram | Avisar fora do expediente1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validação | Verificar data passada": {
+      "main": [
+        [
+          {
+            "node": "Validação | Verificar expediente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validação | Verificar expediente": {
+      "main": [
+        [
+          {
+            "node": "Sheets | Consultar horários",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram | Avisar fora do expediente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados | Validar saída da IA": {
+      "main": [
+        [
+          {
+            "node": "Dados | Conferir mensagem do cliente.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados | Conferir mensagem do cliente.": {
+      "main": [
+        [
+          {
+            "node": "Sheets | Consultar confirmação pendente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados | Proteger confirmação": {
+      "main": [
+        [
+          {
+            "node": "Validação | Cliente está confirmando?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets | Salvar confirmação pendente.": {
+      "main": [
+        [
+          {
+            "node": "Dados | Preparar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets | Consultar confirmação pendente": {
+      "main": [
+        [
+          {
+            "node": "Dados | Proteger confirmação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validação | Salvar resumo pendente?": {
+      "main": [
+        [
+          {
+            "node": "API | Consultar horários ocupados",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Dados | Preparar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados | Validar confirmação pendente": {
+      "main": [
+        [
+          {
+            "node": "Validação | Autorizar confirmação?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets | Marcar confirmação utilizada": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validação | Autorizar confirmação?": {
+      "main": [
+        [
+          {
+            "node": "Validação | Registrar solicitação?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Validação | Confirmação expirada?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validação | Cliente está confirmando?": {
+      "main": [
+        [
+          {
+            "node": "Dados | Validar confirmação pendente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Validação | Salvar resumo pendente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets | Cancelar confirmação anterior.": {
+      "main": [
+        [
+          {
+            "node": "Sheets | Salvar confirmação pendente.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validação | Existe confirmação anterior?": {
+      "main": [
+        [
+          {
+            "node": "Sheets | Cancelar confirmação anterior.",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sheets | Salvar confirmação pendente.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validação | Confirmação expirada?": {
+      "main": [
+        [
+          {
+            "node": "Sheets | Marcar confirmação expirada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram | Avisar confirmação inválida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets | Marcar confirmação expirada": {
+      "main": [
+        [
+          {
+            "node": "Telegram | Avisar confirmação inválida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Dados | Normalizar entrada Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados | Normalizar entrada Telegram": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "API | Consultar profissionais",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validação | É comando /start?": {
+      "main": [
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Agente IA | Atendimento Barbearia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API | Consultar profissionais": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Validação | É comando /start?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API | Consultar horários ocupados": {
+      "main": [
+        [
+          {
+            "node": "Dados | Reunir solicitação e disponibilidade",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados | Reunir solicitação e disponibilidade": {
+      "main": [
+        [
+          {
+            "node": "Sheets | Consultar conflitos pendentes",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sheets | Consultar agendamentos existentes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validação | Horário disponível?": {
+      "main": [
+        []
+      ]
+    },
+    "Sheets | Consultar conflitos pendentes": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets | Consultar agendamentos existentes": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Dados | Consolidar conflitos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validação | Pode criar solicitação?": {
+      "main": [
+        [
+          {
+            "node": "Validação | Existe confirmação anterior?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Dados | Preparar aviso de conflito",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados | Preparar aviso de conflito": {
+      "main": [
+        [
+          {
+            "node": "Telegram | Responder cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados | Consolidar conflitos": {
+      "main": [
+        [
+          {
+            "node": "Validação | Pode criar solicitação?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "e74d9770-78d6-49cb-851e-1101b629c5c4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bSEU_ID_DA_PLANILHA"
+  },
+  "id": "2lUQCqhRzGnexYQn",
+  "tags": []
+}
