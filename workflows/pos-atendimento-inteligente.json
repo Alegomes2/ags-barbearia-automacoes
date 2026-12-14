@@ -1,0 +1,505 @@
+{
+  "name": "AGS Prime Tech | Pos-Atendimento Inteligente",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "62288c7SEU_ID_DA_PLANILHA",
+      "name": "01 - Iniciar Pos-Atendimento."
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "AGS Prime Tech | Demo Pós-Atendimento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Atendimentos",
+          "mode": "list",
+          "cachedResultName": "Atendimentos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit#gid=1734087785"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "956SEU_ID_DA_PLANILHA",
+      "name": "02 - Buscar Atendimentos",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5e233066-c67a-4b72-9efc-de83e90536f0",
+              "leftValue": "={{ $json[\"Status atendimento\"] }}",
+              "rightValue": "Concluído",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "62644adf-bfc5-4013-ab7d-34c9877f46c8",
+              "leftValue": "={{ $json[\"Aceita mensagens\"] }}",
+              "rightValue": "Sim",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "eea8cdd8-SEU_ID_DA_PLANILHA",
+      "name": "03 - Filtrar Atendimentos Elegiveis"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "AGS Prime Tech | Demo Pós-Atendimento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Historico_Pos_Atendimento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        640,
+        -192
+      ],
+      "id": "fd36c405-dfc5-45af-a9b7-5a33a8b36fc1",
+      "name": "04 - Consultar Historico",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst atendimentos = $('03 - Filtrar Atendimentos Elegiveis')\n  .all(0, 0);\n\nconst historico = $input.all();\n\nconst idsRegistrados = new Set(\n  historico.map(item =>\n    String(item.json['ID Atendimento'] ?? '').trim()\n  )\n);\n\nconst novosAtendimentos = atendimentos.filter(item => {\n  const id = String(item.json['ID Atendimento'] ?? '').trim();\n\n  return id && !idsRegistrados.has(id);\n});\n\nreturn novosAtendimentos.map(item => ({\n  json: item.json\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        848,
+        -192
+      ],
+      "id": "260aSEU_ID_DA_PLANILHA",
+      "name": "05 - Evitar Duplicidades"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1056,
+        -192
+      ],
+      "id": "4dca95db-c7aa-4943-891d-3b4bbdc28566",
+      "name": "06 - Processar Atendimentos"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\nVocê é um assistente de relacionamento de uma barbearia.\n\nSua tarefa é criar uma mensagem de pós-atendimento personalizada para o cliente.\n\nDADOS DO ATENDIMENTO:\nNome: {{ $json[\"Nome\"] }}\nUnidade: {{ $json[\"Unidade\"] }}\nServiço realizado: {{ $json[\"Serviço\"] }}\nData do atendimento: {{ $json[\"Data atendimento\"] }}\n\nREGRAS:\n- Escreva em português brasileiro.\n- Use um tom simpático, profissional e natural.\n- Chame o cliente pelo primeiro nome.\n- Agradeça pela visita.\n- Mencione o serviço realizado de forma natural.\n- Pergunte como foi a experiência.\n- Convide o cliente a compartilhar uma avaliação.\n- Use no máximo 350 caracteres.\n- Não invente promoções, descontos ou benefícios.\n- Não invente links de avaliação.\n- Não afirme que o cliente ficou satisfeito.\n- Não mencione inteligência artificial ou automação.\n- Retorne apenas o texto da mensagem.\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1344,
+        -64
+      ],
+      "id": "af0a7f06-279e-4ca2-ba38-f0e81c63a659",
+      "name": "07 - Gerar Mensagem Pos-Atendimento"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1424,
+        144
+      ],
+      "id": "70368d35-SEU_ID_DA_PLANILHA",
+      "name": "Modelo IA - Groq",
+      "credentials": {
+        "groqApi": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e89dd836-3ac9-4SEU_ID_DA_PLANILHA",
+              "name": "=ID Atendimento",
+              "value": "={{ $('06 - Processar Atendimentos').item.json['ID Atendimento'] }}",
+              "type": "string"
+            },
+            {
+              "id": "805652a5-4d6e-4f44-9576-c260bed71e3e",
+              "name": "=Nome",
+              "value": "={{ $('06 - Processar Atendimentos').item.json['Nome'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a6e38760-20e2-443e-bf9a-0d3c3a2bf27c",
+              "name": "=Unidade",
+              "value": "={{ $('06 - Processar Atendimentos').item.json['Unidade'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a7589SEU_ID_DA_PLANILHA",
+              "name": "=Mensagem",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "eaffe800-89d5-4bed-8f1d-4e668d9a6089",
+              "name": "Status",
+              "value": "Aguardando revisão",
+              "type": "string"
+            },
+            {
+              "id": "32fbf96a-8253-4992-b0f6-37ff90969d58",
+              "name": "=Data geração",
+              "value": "={{ $now.toFormat('dd/MM/yyyy') }}",
+              "type": "string"
+            },
+            {
+              "id": "e8SEU_ID_DA_PLANILHA",
+              "name": "Avaliação",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "7826b7eSEU_ID_DA_PLANILHA",
+              "name": "Comentário",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "5d0fcc4a-e0SEU_ID_DA_PLANILHA",
+              "name": "Necessita acompanhamento",
+              "value": "Não",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1696,
+        -64
+      ],
+      "id": "bc65SEU_ID_DA_PLANILHA",
+      "name": "08 - Preparar Mensagem"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "AGS Prime Tech | Demo Pós-Atendimento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Historico_Pos_Atendimento",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID Atendimento",
+              "displayName": "ID Atendimento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Unidade",
+              "displayName": "Unidade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Mensagem",
+              "displayName": "Mensagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Data geração",
+              "displayName": "Data geração",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Avaliação",
+              "displayName": "Avaliação",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Comentário",
+              "displayName": "Comentário",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Necessita acompanhamento",
+              "displayName": "Necessita acompanhamento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1904,
+        -64
+      ],
+      "id": "7799548a-5feSEU_ID_DA_PLANILHA",
+      "name": "09 - Registrar Pos-Atendimento",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ID_DA_SUA_CREDENCIAL",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "01 - Iniciar Pos-Atendimento.": {
+      "main": [
+        [
+          {
+            "node": "02 - Buscar Atendimentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "02 - Buscar Atendimentos": {
+      "main": [
+        [
+          {
+            "node": "03 - Filtrar Atendimentos Elegiveis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "03 - Filtrar Atendimentos Elegiveis": {
+      "main": [
+        [
+          {
+            "node": "04 - Consultar Historico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "04 - Consultar Historico": {
+      "main": [
+        [
+          {
+            "node": "05 - Evitar Duplicidades",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "05 - Evitar Duplicidades": {
+      "main": [
+        [
+          {
+            "node": "06 - Processar Atendimentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "06 - Processar Atendimentos": {
+      "main": [
+        [],
+        [
+          {
+            "node": "07 - Gerar Mensagem Pos-Atendimento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modelo IA - Groq": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "07 - Gerar Mensagem Pos-Atendimento",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "07 - Gerar Mensagem Pos-Atendimento": {
+      "main": [
+        [
+          {
+            "node": "08 - Preparar Mensagem",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "06 - Processar Atendimentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "08 - Preparar Mensagem": {
+      "main": [
+        [
+          {
+            "node": "09 - Registrar Pos-Atendimento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "953fe68a-fedc-4SEU_ID_DA_PLANILHA",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bSEU_ID_DA_PLANILHA"
+  },
+  "id": "c1mPMjx37eKLLK6E",
+  "tags": []
+}
